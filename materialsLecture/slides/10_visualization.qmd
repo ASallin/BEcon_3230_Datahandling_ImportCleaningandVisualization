@@ -35,69 +35,93 @@ library(ggthemes)
 
 # Recap: Data cleaning and Data Visualization
 
-## Use the five building block from `dplyr()`
 
-```{r, echo=FALSE, out.width = "90%", fig.align='center', fig.cap = 'Source: [Intro to R for Social Scientists](https://jaspertjaden.github.io/course-intro2r/week3.html)', purl=FALSE}
-include_graphics("../../img/dplyr_blocks.png")
-```
+## {.center}
 
-
-
-
-## Exploratory data analysis
-#### "To not mislead others and not embarrass yourself, know your data".*
-
-- Understand the **number of observations**, the **units**, the **quality** of data, the **definitions** of variables, what to do with **missing values**.
-
-#### What type of variation occurs within my variables?
-
-- **Typical values**: mean, mode, range, standard deviation.
-- **Surprising values**: outliers, rare values, unusual patterns.
-
-#### What type of covariation occurs between my variables?
-- **Covariation** and **Patterns**.
-
-
-## Missing Values
-
-:::: {.columns}
-
-::: {.column width="50%"}
 <br>
 
-  1. Keep in mind the **source of missingness throughout your analysis**
-  2. Be aware of the **trade-off between data loss and bias**
-  3. **Choose imputation methods wisely** (or, maybe, don't bother)
-
+::: {style="text-align: center; font-size: 1.4em; font-weight: bold; color: #02934a;"}
+"To not mislead others and not embarrass yourself, know your data."<br><br>["Statistics for Public Policy" by Jeremy G. Weber, 2024.]{style="font-size: 50%; font-weight: normal;"}
 :::
 
-::: {.column width="50%"}
-```{r echo= FALSE, out.width="100%", fig.align="center"}
-include_graphics("../../img/meme_missingvalues_imputation.jpg")
-```
 
+
+## Three questions to ask your dataset
+
+
+##### 1. What is the underlying structure of your dataset?
+
+::: {style="font-size: 90%;"}
+  - **Unit of observation** and number of observations
+  - **What variables measure**: USD or PPP? "Intelligence" or IQ?
+  - **Quality**: how were the data collected? Which values are missing, and why?
 :::
-::::
+
+##### 2. What type of variation occurs within my variables?
+
+::: {style="font-size: 90%;"}
+- **Typical values**: mean, mode, range, standard deviation, missing values.
+- **Surprising values**: outliers, anomalies, unusual patterns.
+:::
+
+##### 3. What type of covariation occurs between my variables?
+
+::: {style="font-size: 90%;"}
+- **Covariation** and **Patterns**.
+:::
+
+
+::: {style="font-size: 60%;"}
+Sources: [R4DS Chapter 10](https://r4ds.hadley.nz/eda).
+:::
+
+
+
+## What EDA told us about Swiss healthcare costs 🧐
+
+
+##### 1. Structure {.fragment fragment-index=1}
+
+::: {.fragment fragment-index=1 style="font-size: 85%;"}
+- **Panel data**: [(26 cantons + CH)]{style="color: #1f77b4;"} *x* [3 sexes (total, men, women)]{style="color: #aa1f1f;"} *x* [28 years (1997-2024)]{style="color: #098009;"} = 2'268 rows,<br>no duplicates, complete panel, 84 `NA`s in `region` recoded.
+- `cost_pc` = gross costs of compulsory health insurance per insured person, in CHF.
+:::
+
+##### 2. Variation {.fragment fragment-index=2}
+
+::: {.fragment fragment-index=2 style="font-size: 85%;"}
+- **Typical canton**: \~4'400 CHF in 2024, 2.6 times more than in 1997; typical growth about 3.4% per year.
+- **Unusual cantons**: TI, GE, BS most expensive (\~5'700 CHF), AI, UR, OW cheapest (\~3'500 CHF).
+- **Outliers**: jumps beyond ±10% (2000, 2012); COVID 2020: 14 cantons with negative growth.
+:::
+
+##### 3. Covariation {.fragment fragment-index=3}
+
+::: {.fragment fragment-index=3 style="font-size: 85%;"}
+- **Sex**: women cost about 1'000 CHF more than men in 2024 (660 CHF in 1997).
+- **Region**: Italian- and French-speaking cantons are more expensive than German-speaking ones.
+:::
+
+
+
+
 
 
 ## Data visualization through tables and graphs
 
-#### A **chart** typically contains at least one axis, the **values are represented in terms of visual objects** (dots, lines, bars) and axes typically have scales or labels.
 
-  - If we are interested in exploring, analyzing or communicating **patterns** in the data, charts are more useful than tables.
+##### Use charts to communicate patterns in the data
 
-<br>
-
-#### A **table** typically contains rows and columns, and the **values are represented by text**.
-
-  - If we are interested in exploring, analyzing or communicating **specific numbers** in the data, tables are more useful than graphs.
+  - A **chart** typically contains at least one axis, the **values are represented in terms of visual objects** (dots, lines, bars) and axes typically have scales or labels.
 
 
-## The grammar of graphics
+##### Use tables to communicate specific number in the data
 
-- The *`ggplot2`* package is an implementation of Leland Wilkinson's 'Grammar of Graphics'.
+  - A **table** typically contains rows and columns, and the **values are represented by text**.
 
-- `ggplot2` is so good that it has become *THE* reference [In python, use `plotnine` to apply the grammar of graphics.]
+
+#### ❗Tables and graphs should be self-referencing and require the *least effort* from the reader. {style="margin-top: 0.8em;"}
+
 
 
 ## Grammar of graphics with `ggplot2`
@@ -107,60 +131,13 @@ include_graphics("../../img/grammargraphics.jpg")
 ```
 
 
-## The grammar of graphics in action
-
-Example from [A Comprehensive Guide to the Grammar of Graphics for Effective Visualization of Multi-dimensional Data](https://towardsdatascience.com/a-comprehensive-guide-to-the-grammar-of-graphics-for-effective-visualization-of-multi-dimensional-1f92b4ed4149) using the built-in `mtcars` dataset in R.
-
-```{r echo= TRUE, fig.align="center"}
-mtcars # mtcars is a built-in dataset in R
-```
 
 
-## From two dimensions...
-```{r echo= TRUE, fig.align="center"}
-ggplot(mtcars, aes(x = wt, y = mpg)) +
-  geom_point() +
-  theme_bw()
-```
+## `geom_line()` vs `geom_smooth()`: your turn 🫵🧠
 
+#### You want to draw a linear relationship between `wt` and `mpg`. Which one is the correct graph?
 
-## To three dimensions...
-
-```{r echo= TRUE, fig.align="center"}
-ggplot(mtcars, aes(x = wt, y = mpg, color=factor(gear))) +
-  geom_point() +
-  theme_bw()
-```
-
-## To four dimensions...
-
-```{r echo= TRUE, fig.align="center"}
-ggplot(mtcars, aes(x = wt, y = mpg, color=factor(gear), size = cyl)) +
-  geom_point() +
-  theme_bw()
-```
-
-
-## To five dimensions
-```{r echo= TRUE, fig.align="center"}
-ggplot(mtcars, aes(x = wt, y = mpg, color=factor(gear), size = cyl)) +
-  geom_point() +
-  facet_wrap(~am) +
-  theme_bw()
-```
-
-## To six dimensions
-```{r echo= TRUE, fig.align="center"}
-ggplot(mtcars, aes(x = wt, y = mpg, color=factor(gear), size = cyl)) +
-  geom_point() +
-  facet_grid(am ~ carb) +
-  theme_bw()
-```
-
-
-## Quiz on `geom_line()` vs `geom_smooth()`
-
-:::: {.columns}
+:::: {.columns .fragment}
 
 ::: {.column width="50%"}
 ```{r echo= TRUE, fig.align="center", eval = FALSE}
@@ -183,86 +160,121 @@ ggplot(mtcars, aes(x = wt, y = mpg)) +
 :::
 ::::
 
-## Quiz on `geom_line()` vs `geom_smooth()`
-
-:::: {.columns}
-
+:::: {.columns .fragment}
 ::: {.column width="50%"}
-```{r echo= TRUE, fig.align="center"}
+```{r echo= FALSE, fig.align="center"}
 ggplot(mtcars, aes(x = wt, y = mpg)) +
   geom_point() +
   geom_line() +
   theme_bw()
 ```
-
 :::
 
 ::: {.column width="50%"}
-```{r echo= TRUE, fig.align="center"}
+```{r echo= FALSE, fig.align="center"}
 ggplot(mtcars, aes(x = wt, y = mpg)) +
   geom_point() +
   geom_smooth(method = "lm", se = FALSE) +
   theme_bw()
 ```
-
 :::
 ::::
 
 
-## Quiz on size, fill, color arguments
 
-:::: {.columns}
+## Size, fill, color arguments: your turn 🫵🧠
 
-::: {.column width="50%"}
+#### You want all points in [blue]{style="color: blue;"}. Which code is correct?
+
+:::: {.columns .fragment}
+::: {.column width="33%"}
+::: {style="font-size: 95%;"}
 ```{r echo= TRUE, fig.align="center", eval = FALSE}
+mtcars |>
+    ggplot(aes(
+        x = wt,
+        y = mpg
+    )) +
+    geom_point(color = "blue") +
+    theme_bw()
+```
+:::
+:::
+
+::: {.column width="33%"}
+::: {style="font-size: 95%;"}
+```{r echo= TRUE, fig.align="center", eval = FALSE}
+mtcars |>
+    ggplot(aes(
+        x = wt,
+        y = mpg,
+        color = factor(gear)
+    )) +
+    geom_point() +
+    theme_bw()
+```
+:::
+:::
+
+::: {.column width="33%"}
+::: {style="font-size: 95%;"}
+```{r echo= TRUE, fig.align="center", eval = FALSE}
+mtcars |>
+    ggplot(aes(
+        x = wt,
+        y = mpg,
+        color = "blue"
+    )) +
+    geom_point() +
+    theme_bw()
+```
+:::
+:::
+::::
+
+
+:::: {.columns .fragment}
+::: {.column width="33%"}
+```{r echo=FALSE, out.width="100%", fig.width=4, fig.height=3.5}
 mtcars |>
   ggplot(aes(x = wt, y = mpg)) +
   geom_point(color = "blue") +
   theme_bw()
 ```
-
 :::
 
-::: {.column width="50%"}
-```{r echo= TRUE, fig.align="center", eval = FALSE}
+::: {.column width="33%"}
+```{r echo=FALSE, out.width="100%", fig.width=4, fig.height=3.5}
 mtcars |>
   ggplot(aes(x = wt, y = mpg, color=factor(gear))) +
   geom_point() +
-  theme_bw()
+  theme_bw() +
+  theme(
+    legend.position = "inside",
+    legend.position.inside = c(0.98, 0.98),
+    legend.justification = c(1, 1)
+  )
 ```
-
-:::
-::::
-
-## Quiz on size, fill, color arguments
-
-:::: {.columns}
-
-::: {.column width="50%"}
-```{r echo= TRUE, fig.align="center", eval = T}
-mtcars |>
-  ggplot(aes(x = wt, y = mpg)) +
-  geom_point(color = "blue") +
-  theme_bw()
-```
-
 :::
 
-::: {.column width="50%"}
-```{r echo= TRUE, fig.align="center", eval = T}
+::: {.column width="33%"}
+```{r echo=FALSE, out.width="100%", fig.width=4, fig.height=3.5}
 mtcars |>
-  ggplot(aes(x = wt, y = mpg, color=factor(gear))) +
+  ggplot(aes(x = wt, y = mpg, color="blue")) +
   geom_point() +
-  theme_bw()
+  theme_bw() +
+  theme(
+    legend.position = "inside",
+    legend.position.inside = c(0.98, 0.98),
+    legend.justification = c(1, 1)
+  )
 ```
-
 :::
-
 ::::
 
 
 
-## Quiz on `geom_bar()`
+## Quiz on `geom_bar()` {visibility="hidden"}
 
 Which code produced the figure? (This question would not be an exam question, as it requires specific knowledge of `geom_bar()`. Solve it with R.)
 
@@ -312,37 +324,6 @@ ggplot(got_data, aes(x = year, y = soldiers, fill = house)) +
 
 
 
-<!--
-
-# Today
-
-## 📢 Announcements: about the exam
-
-#### Exam for exchange students
-- 🎁 19.12.2024 at 16:15 in room 01-207.
-
-#### Lockdown browser
-- Exam and LockDown Browser: check Sharepoint on [StudentWeb](https://universitaetstgallen.sharepoint.com/sites/PruefungenDE/SitePages/en/Digitale-Pr%C3%BCfungen-(BYOD).aspx#how-to-prepare-for-a-digital-exam) and test on Canvas. <br>**Password**: DataHandling2023
-
-
-
-## 📢 Announcements: about the exam
-
-#### Expectations for the exam:
-
-  - Same format as quizzes and mock exam, including True/False questions, multiple-choice, and multiple-correct options. These are designed to test your understanding of the material.
-  - There will also be 3-4 essay-style questions aimed at evaluating your ability to apply your knowledge to new situations.
-
-    - E.g., you might be asked to explain particular steps of the data analysis process in a given situation. You can use code, R concepts, or you can explain in plain English. The more precise the better.
-
-  - **You will not be required to write exact R code**, but you should be able to interpret and understand the code provided in the exam.
-  - I expect you to be familiar with all R commands and concepts covered in the lectures, exercises, in-class code, and additional practice exercises.
-  - The readings are not mandatory for the exam. The focus will be on the material discussed in class and during the exercises.
- -->
-
-
-
-
 # Today
 
 
@@ -357,18 +338,594 @@ ggplot(got_data, aes(x = year, y = soldiers, fill = house)) +
 
 
 
+## Now back to our example (task 1)...
 
-# From graphs to effective data visualization
+::: {.columns}
+
+::: {.column}
+
+```{r, echo=FALSE, out.width = "80%", fig.align='center',  purl=FALSE}
+include_graphics("../../img/example_mokke_2026.png")
+```
+
+:::
+::: {.column width="40%"}
+<br>
+
+1. Reproduce this graph using `ggplot2` and the grammar of graphics.
+2. Is this a good graph ⁉️
+
+:::
+
+:::
+
+
+
+## Getting data ready
+
+::: {.columns}
+::: {.column}
+
+```{r echo=TRUE, warning=FALSE}
+#| code-line-numbers: "|1-2|4-6|8-17|19-21"
+#| attr-source: 'data-fragment-index="0"'
+
+library(readxl)
+costs <- read_excel("../../data/health_costs_canton.xlsx")
+
+# Keep only total and CH
+costs <- costs |>
+  filter(sex == "total" & canton == "CH")
+
+# Add growth costs
+costs <- costs |>
+  arrange(canton, year) |>
+  group_by(canton) |>
+  mutate(
+      lag = lag(cost_pc),
+      growth = cost_pc / lag - 1
+  ) |>
+  ungroup() |>
+  filter(year >= 2010)
+
+# Have 0% sit at 4'000
+costs <- costs |>
+  mutate(sec_axis_growth = 4000 + (growth * 10000))
+
+```
+
+```{=html}
+<script>
+document.querySelectorAll("[data-fragment-index] > pre > code, pre[data-fragment-index] > code")
+  .forEach(c => c.setAttribute("data-fragment-index", c.closest("[data-fragment-index]").getAttribute("data-fragment-index")));
+</script>
+```
+
+:::
+
+::: {.column}
+
+::: {.fragment fragment-index=0 style="font-size: 90%;"}
+- **Load data** from last time
+:::
+::: {.fragment fragment-index=1 style="font-size: 90%;"}
+- **Filter**: sex = "total" and canton = "CH" (whole Switzerland)
+:::
+::: {.fragment fragment-index=2 style="font-size: 90%;"}
+- Compute **growth rate**: `lag()` on an **arranged and grouped** data frame. Then filter out older years.
+:::
+<br>
+
+::: {.fragment fragment-index=3 style="font-size: 90%;"}
+- **Trick** for a second y axis:  We scale the growth rate so that it is 0% at 4000 and 1% growth rate is scaled with 100 CHF on the y axis.
+:::
+
+:::
+:::
+
+
+## Producing the main plot: students' examples
+
+
+
+## Producing the main plot
+
+```{r echo=TRUE, out.width="100%", fig.width=5.5, fig.height=4, message=FALSE, warning=FALSE}
+#| output-location: column
+#| attr-source: 'style="font-size: 0.9em;"'
+# Basic graph as in L9
+bp <- costs |>
+    ggplot(aes(x = year, y = cost_pc)) +
+    geom_col(fill = "dodgerblue3", width = 0.6) +
+    coord_cartesian(
+      ylim = c(3000, 5000),
+      xlim = c(2010, 2024)
+    )
+
+bp
+```
+
+
+## Adding the second axis with growth rate, add labels
+```{r echo=TRUE, out.width="100%", fig.width=6, fig.height=4.5, message=FALSE, warning=FALSE}
+#| output-location: column
+#| attr-source: 'style="font-size: 0.9em;"'
+bp <- bp +
+  geom_line(aes(y = sec_axis_growth), linewidth = 1.25) +
+  geom_point(aes(y = sec_axis_growth), size = 4) +
+  geom_hline(yintercept = 4000, linewidth = 1)
+
+bp
+```
+
+
+
+## Adding labels
+```{r echo=TRUE, out.width="100%", fig.width=6, fig.height=4.5, message=FALSE, warning=FALSE}
+#| output-location: column
+#| attr-source: 'style="font-size: 0.9em;"'
+bp <- bp +
+  geom_label(
+    data = filter(costs, year %in% c(2010, 2015, 2020)),
+    aes(
+      y = sec_axis_growth,
+      label = scales::percent(growth, accuracy = 0.1)),
+      nudge_y = 100,
+      fill = "#0d1b2a",
+      color = "white",
+      family = "mono"
+  )
+
+bp
+```
+
+
+## Updating the theme
+```{r echo=TRUE, out.width="100%", fig.width=6, fig.height=4.5, message=FALSE, warning=FALSE}
+#| output-location: column
+#| attr-source: 'style="font-size: 0.9em;"'
+bp <- bp +
+  scale_y_continuous(
+    breaks = seq(from = 3000, to = 5000, by = 500),
+    sec.axis = sec_axis(
+      transform = ~ (. - 4000) / 10000,
+      breaks = seq(-0.10, 0.10, by = 0.05),
+      labels = scales::label_percent(accuracy = 1)
+    ),
+    labels = scales::number_format()
+  ) +
+  scale_x_continuous(
+      breaks = seq(2010, 2024, by = 2)
+  ) +
+  labs(
+    x = NULL,
+    y = NULL,
+    caption = "x-Achse: Jahre\ny-Achse: Franken (Säulen) und Veränderung in % (Linie)"
+  ) +
+  theme_classic()
+
+bp
+```
+
+
+## Going one theme step further
+
+```{r echo=TRUE, out.width="100%", fig.width=6, fig.height=4.5, message=FALSE, warning=FALSE}
+#| output-location: column
+#| attr-source: 'style="font-size: 0.9em;"'
+# 1. Style components, stored in a list so they can be added to any plot
+mokke_style <- list(
+  theme_minimal(base_size = 12),
+  theme(
+    panel.grid.major.x    = element_blank(),
+    panel.grid.minor      = element_blank(),
+    panel.grid.major.y    = element_line(color = "grey85", linewidth = 0.3),
+    axis.text.x           = element_text(color = "#e05a5a"),
+    axis.text.y.left      = element_text(color = "#4a8fd6"),
+    axis.text.y.right     = element_text(color = "grey30"),
+    legend.position       = "bottom",
+    legend.justification  = "left",
+    legend.box            = "vertical",
+    legend.box.just       = "left",
+    legend.spacing.y      = unit(0, "pt"),
+    legend.text           = element_text(face = "bold"),
+    plot.caption          = element_text(hjust = 0, face = "bold", size = 11),
+    plot.caption.position = "plot"
+  )
+)
+
+# 2. Added on top of my graph
+bp + mokke_style
+```
+
+**Note:** Not exam relevant!
+
+
+## Getting *exactly* the same graph 🔎
+
+```{r echo=TRUE, out.width="85%", fig.align="center", fig.width=7, fig.height=5, message=FALSE, warning=FALSE}
+#| code-fold: true
+#| code-summary: "Show code"
+#| attr-source: 'style="font-size: 0.9em;"'
+costs |>
+  filter(year >= 2010) |>
+  ggplot(aes(x = year)) +
+  geom_col(
+    aes(y = cost_pc, fill = "Kosten pro versicherte Person in CHF"),
+    width = 0.6
+  ) +
+  geom_hline(yintercept = 4000, linewidth = 0.6) +
+  geom_line(
+    aes(y = sec_axis_growth, color = "Veränderung gegenüber Vorjahr in %"),
+    linewidth = 1
+  ) +
+  geom_point(
+    aes(y = sec_axis_growth, color = "Veränderung gegenüber Vorjahr in %"),
+    size = 3.5
+  ) +
+  coord_cartesian(ylim = c(3000, 5000), xlim = c(2010, 2024)) +
+  geom_label(
+    data = ~ filter(.x, year %in% c(2010, 2015, 2020, 2024)),
+    aes(y = sec_axis_growth, label = scales::percent(growth, accuracy = 0.1)),
+    nudge_y = 160,
+    fill = "#0d1b2a",
+    color = "white",
+    family = "mono",
+    linewidth = 0
+  ) +
+  scale_fill_manual(values = "#4a8fd6", name = NULL) +
+  scale_color_manual(values = "#0d1b2a", name = NULL) +
+  scale_y_continuous(
+    breaks = seq(from = 3000, to = 5000, length.out = 6),
+    labels = scales::label_number(big.mark = " "),
+    sec.axis = sec_axis(
+      transform = ~ (. - 4000) / 10000,
+      breaks = seq(-0.10, 0.10, length.out = 6),
+      labels = scales::label_percent(accuracy = 1)
+    )
+  ) +
+  guides(
+    fill = guide_legend(order = 1),
+    color = guide_legend(order = 2)
+  ) +
+  labs(
+    x = NULL,
+    y = NULL,
+    caption = "x-Achse: Jahre\ny-Achse: Franken (Säulen) und Veränderung in % (Linie)"
+  ) +
+  mokke_style
+```
+
+A legend only appears for aesthetics **mapped inside `aes()`**. So we move `fill` and `color` from fixed values into the `aes()` of each geometry. **Note:** Not exam-relevant!
+
+
+
+
+## Same model, different graphs
+
+::: {.columns}
+
+::: {.column width="33%"}
+
+#### A.
+<!--Alexander -->
+```{r echo=FALSE, out.width="100%", fig.width=5.5, fig.height=4, message=FALSE, warning=FALSE}
+costs_full <- read_excel("../../data/health_costs_canton.xlsx")
+
+# 2. Filter + growth rate -------------------------------------------
+ch <- costs_full |>
+    filter(canton == "CH", sex == "total") |> # Switzerland, men + women
+    arrange(year) |> # sort by year (needed for lag)
+    mutate(growth = (cost_pc / lag(cost_pc) - 1) * 100) |> # change vs previous year, in %
+    filter(year >= 2010) # keep 2010-2024 (after computing growth)
+
+# Link between the two y-axes:
+# right axis -3 % ... 9 %  =  left axis 3'000 ... 4'800 CHF
+a <- 3000 # CHF value at -3 %
+b <- 150 # CHF per percentage point
+
+# 3.-8. Graph -------------------------------------------------------
+ggplot(ch, aes(x = year)) +
+    # bars: costs in CHF (left axis)
+    geom_col(aes(y = cost_pc, fill = "Kosten pro versicherte Person in CHF")) +
+    # line + dots: % change (converted to the CHF scale so it fits the left axis)
+    geom_line(aes(
+        y = a + (growth + 3) * b,
+        color = "Veränderung zum Vorjahr in %"
+    )) +
+    geom_point(aes(
+        y = a + (growth + 3) * b,
+        color = "Veränderung zum Vorjahr in %"
+    )) +
+    # labels for the last four years, like the original
+    geom_text(
+        data = filter(ch, year >= 2021),
+        aes(y = a + (growth + 3) * b, label = paste0(round(growth, 1), " %")),
+        vjust = -1,
+        size = 3
+    ) +
+    # zoom the left axis (does not start at 0, like the original)
+    coord_cartesian(ylim = c(3000, 4800)) +
+    scale_y_continuous(
+        breaks = seq(3000, 4800, by = 450),
+        labels = scales::label_comma(big.mark = "'"),
+        sec.axis = sec_axis(
+            ~ (. - a) / b - 3, # convert CHF back to %
+            breaks = seq(-3, 9, by = 3),
+            name = "Veränderung in % (Linie)"
+        )
+    ) +
+    scale_x_continuous(breaks = seq(2010, 2024, by = 2)) +
+    scale_fill_manual(values = "dodgerblue3") +
+    scale_color_manual(values = "black") +
+    labs(
+        x = "Jahre",
+        y = "Franken (Säulen)",
+        fill = NULL,
+        color = NULL,
+        title = "Bruttoleistungen pro versicherte Person, Schweiz",
+        caption = "x-Achse: Jahre; y-Achse: Franken (Säulen) und Veränderung in % (Linie). Quelle: BAG, MOKKE"
+    ) +
+    theme_classic() +
+    theme(
+        panel.grid.major.y = element_line(color = "grey85", linewidth = 0.3),
+        legend.position = "bottom"
+    )
+```
+
+:::
+
+::: {.column width="33%"}
+
+#### S. <!--#### Sabrina-->
+
+```{r echo=FALSE, out.width="100%", fig.width=5.5, fig.height=4, message=FALSE, warning=FALSE}
+
+ch <- costs_full |>
+  filter(canton == "CH", sex == "total") |>
+  arrange(year) |>
+  mutate(growth = (cost_pc / lag(cost_pc) - 1) * 100) |>
+  filter(!is.na(growth))
+
+# line position: 0 % sits at 2000 CHF, 1 percentage point = 350 CHF
+ggplot(ch, aes(x = year)) +
+  geom_col(aes(y = cost_pc), fill = "#5588d0", width = 0.5) +
+  geom_hline(yintercept = 2000) +
+  geom_line(aes(y = 2000 + growth * 350)) +
+  geom_point(aes(y = 2000 + growth * 350), size = 3) +
+  geom_label(data = filter(ch, year %in% c(2004, 2020, 2021, 2024)),
+             aes(y = 2000 + growth * 350 + 150,
+                 label = paste0(round(growth, 1), " %")),
+             fill = "black", colour = "white", size = 3) +
+  scale_x_continuous(breaks = seq(1998, 2024, 2)) +
+  scale_y_continuous(
+    name = "Health costs per capita (CHF)",
+    breaks = seq(1500, 5000, 500),
+    sec.axis = sec_axis(~ (. - 2000) / 350,
+                        name = "Change vs. previous year (%)",
+                        breaks = seq(0, 8, 2),
+                        labels = function(x) paste0(x, " %"))
+  ) +
+  coord_cartesian(ylim = c(1500, 5000)) +
+  labs(x = "Year",
+       caption = "Bars: health costs per capita in CHF. Line: change vs. previous year in %.") +
+  theme_minimal() +
+  theme(panel.grid.major.x = element_blank(),
+        panel.grid.minor = element_blank(),
+        axis.text.y.left = element_text(colour = "#5588d0"))
+```
+:::
+
+::: {.column width="33%"}
+
+#### M. <!--#### Mona-->
+
+```{r echo=FALSE, out.width="100%", fig.width=5.5, fig.height=4, message=FALSE, warning=FALSE}
+
+#growth rate function empty
+
+growth_rate <- function(x) {
+    result <- c() #empty vector
+    for (i in 2:length(x)) {
+        result <- c(result, x[i] / x[i - 1] - 1)
+    }
+    return(result)
+}
+
+
+#prepare data and add growth rate
+
+costs_g <- costs_full |>
+    filter(canton == "CH", sex == "total") |>
+    arrange(year)
+
+growth_values <- growth_rate(costs_g$cost_pc)
+
+costs_g <- costs_g |>
+    filter(year > 1997) |>
+    mutate(growth = growth_values) |> # now both have length 27
+    filter(year >= 2010) # graph period
+
+# final graph: bars (annual costs) + line (growth rate, rescaled) + right axis in %
+costs_g |>
+    ggplot(aes(x = year, y = cost_pc)) +
+    geom_col(fill = "dodgerblue3") +
+    geom_line(aes(y = 3500 + growth * 20000)) +
+    geom_point(aes(y = 3500 + growth * 20000)) +
+    geom_label(
+        data = filter(costs_g, year %% 4 == 0), #labels every 4th year
+        aes(
+            y = 3500 + growth * 20000,
+            label = scales::percent(growth, accuracy = 0.1)
+        ),
+        vjust = -0.6
+    ) +
+    scale_x_continuous(breaks = 2010:2024) + #one tick per year
+    scale_y_continuous(
+        sec.axis = sec_axis(
+            ~ (. - 3500) / 20000,
+            name = "Veränderung in % (Linie)",
+            labels = scales::percent
+        )
+    ) +
+    coord_cartesian(ylim = c(3000, NA), xlim = c(2010, NA)) +
+    labs(
+        x = "Jahre",
+        y = "Franken (Säulen)",
+        caption = paste0(
+            # text below the graph
+            "Bars: gross costs per insured person in CHF (annual). ",
+            "Line: change vs. previous year in %.\n",
+            "Source: MOKKE Data"
+        )
+    ) +
+    theme_classic() +
+    theme(
+        panel.grid.major.y = element_line(color = "grey85", linewidth = 0.3),
+        plot.caption = element_text(hjust = 0) #caption left-aligned
+    )
+```
+
+:::
+:::
+
+*Selection of three submissions*
+
+
+## {visibility="hidden"}
+
+::: {.columns}
+
+::: {.column}
+#### A. <!-- Andrei-->
+```{r echo=FALSE, eval = FALSE, out.width="100%", fig.width=5.5, fig.height=4, message=FALSE, warning=FALSE}
+
+costs_full |>
+    filter(canton == "CH", sex == "total") |> # 1. Data
+    ggplot(aes(x = year, y = cost_pc)) + # 2. Aesthetics
+    geom_col(fill = "dodgerblue3") + # 3. Geometry: bars
+    coord_cartesian(
+        ylim = c(3000, NA), # 4. Coordinates: y-axis starts at 3000 (!)
+        xlim = c(2014, 2024)
+    ) + #    zoom on 2014-2024
+    scale_x_continuous(breaks = 2014:2024) +
+    scale_y_continuous(labels = scales::label_comma(big.mark = "'")) +
+    labs(x = "Jahre", y = "Franken (Säulen)") + # 5. Labels (as in the original)
+    theme_classic() + # 6. Theme
+    theme(
+        panel.grid.major.y = element_line(color = "grey85", linewidth = 0.3)
+    )
+```
+
+:::
+
+::: {.column}
+
+#### O. <!-- Ottavio-->
+```{r echo=FALSE, eval = FALSE, out.width="100%", fig.width=5.5, fig.height=4, message=FALSE, warning=FALSE}
+
+costs_full |>
+    filter(canton == "CH", sex == "total") |>
+    mutate(year = year) |>
+    ggplot(aes(x = year, y = cost_pc)) +
+    geom_col(fill = "dodgerblue3") +
+    coord_cartesian(ylim = c(3000, NA), xlim = c(2010, NA)) +
+    labs(x = "Jahre", y = "Franken (Säulen)") +
+    theme_classic() +
+    theme(
+        panel.grid.major.y = element_line(
+            color = "grey85",
+            linewidth = 0.3
+        )
+    )
+```
+
+:::
+
+:::
+
+
+## So... Is the model a good graph ⁉️ {.nostretch}
+
+
+```{r echo=FALSE, out.width="100%", fig.width=10, fig.height=3.2, message=FALSE, warning=FALSE}
+# Where each solution puts 0% and how many CHF one percentage point is worth
+scalings <- tibble(
+  name   = c("A.", "S.", "M.", "Lecture"),
+  zero   = c(3450, 2000, 3500, 4000),
+  per_pt = c(150, 350, 200, 100)
+) |>
+  mutate(
+    who = paste0(name, "\n0% sits at ", scales::comma(zero, big.mark = "'"),
+                 " CHF\n1 pp = ", per_pt, " CHF"),
+    who = factor(who, levels = who)
+  )
+
+costs |>
+  cross_join(scalings) |>
+  mutate(line_y = zero + growth * 100 * per_pt) |>
+  ggplot(aes(x = year)) +
+  geom_col(aes(y = cost_pc), fill = "grey85", width = 0.6) +
+  geom_hline(aes(yintercept = zero), linetype = "dashed") +
+  geom_text(aes(x = 2009.5, y = zero, label = "0%"), vjust = -0.5, hjust = 0, size = 3.5,
+            data = scalings) +
+  geom_line(aes(y = line_y), linewidth = 1) +
+  geom_point(aes(y = line_y), size = 2) +
+  facet_wrap(~ who, nrow = 1) +
+  coord_cartesian(ylim = c(1500, 5000)) +
+  scale_y_continuous(labels = scales::label_comma(big.mark = "'")) +
+  labs(x = NULL, y = NULL) +
+  theme_minimal(base_size = 14) +
+  theme(panel.grid.minor = element_blank(), panel.grid.major.x = element_blank(),
+        strip.text = element_text(face = "bold", size = 14, hjust = 0),
+        plot.margin = margin(0, 0, 0, 0))
+```
+
+
+#### Same data, different growth perception 🤔
+
+- Every choice is correct, but arbitrary: the position of the line w.r.t the bars carries no information
+- Purely descriptive graph that answers two questions at once (high costs, and fast growth)
+- No story, no explanation
+
+<!--
+Choices made by each solution (grammar-of-graphics layers):
+
+| Choice                          | A.                              | S.                                  | M.                                        | Lecture                                   |
+|---------------------------------|---------------------------------|-------------------------------------|-------------------------------------------|-------------------------------------------|
+| Data: period                    | 2010-2024                       | 1998-2024 (all years)               | 2010-2024                                 | 2010-2024                                 |
+| Data: growth rate               | lag(), in % units               | lag(), in % units                   | own for-loop function, as a fraction      | lag() + group_by(), as a fraction         |
+| Scale: 0% sits at               | 3'450 CHF                       | 2'000 CHF                           | 3'500 CHF                                 | 4'000 CHF                                 |
+| Scale: 1 pp =                   | 150 CHF                         | 350 CHF                             | 200 CHF                                   | 100 CHF                                   |
+| Coordinates: y-axis starts at   | 3'000                           | 1'500                               | 3'000                                     | 3'000                                     |
+| Which years get a label         | last four (2021-2024)           | 2004, 2020, 2021, 2024              | every 4th year (rule: year %% 4 == 0)     | 2012, 2020, 2021, 2024                    |
+| Label style                     | plain text, 1 decimal           | black boxes, like the original      | default boxes, scales::percent            | dark boxes, monospace                     |
+| Explaining the two series       | legend at bottom (via aes()) + caption | caption                      | caption                                   | caption, later legend (via aes())         |
+| Line at 0%                      | no                              | yes                                 | no                                        | yes                                       |
+| Extras                          | title + source                  | left axis text coloured like bars   | source in caption                         | coloured axis text, red years             |
+| Language                        | German                          | English                             | German labels, English caption            | German                                    |
+
+What each one teaches:
+- A.: found the legend trick (aes()) on their own; labelling the most recent years is a defensible choice.
+- S.: kept all years, so the long-run trend is visible; colouring the left axis like the bars links axis and series without a legend.
+- M.: wrote their own growth-rate function instead of lag(): more work, but shows they understood what a growth rate is. The "every 4th year" rule is reproducible but can miss the interesting years (it skips the 2021 rebound).
+- Lecture: years chosen by story (2012 peak, COVID dip and rebound, latest year), the editorial choice the original MOKKE chart also makes.
+
+Common thread: same data for everyone, and every row above is a decision the code forced them to make. The most arbitrary ones are "0% sits at" and "CHF per pp", which leads straight into the comparison above.
+-->
+
+
+
+
+
+# Effective data visualization:<br>basics
 
 
 ## Data visualization: some principles
 
 - Values are represented by their **position relative to the axes**: line charts and scatterplots.
-
 - Values are represented by the **size of an area**:  bar charts and area charts.
-
 - Values are **continuous**: use chart type that visually connects elements (line chart).
-
 - Values are **categorical**: use chart type that visually separates elements (bar chart).
 
 
@@ -376,6 +933,137 @@ ggplot(got_data, aes(x = year, y = soldiers, fill = house)) +
 (Source: [Data Visualization Basics for Economists](https://hhsievertsen.github.io/EconDataBook/data-visualization-basics.html))
 :::
 
+
+
+## Example: Categorical values
+
+```{r echo=FALSE, message=FALSE}
+costs_all <- read_excel("../../data/health_costs_canton.xlsx")
+```
+
+::: {.columns}
+
+::: {.column width="48%"}
+
+#### ❌ or ✅?
+
+```{r echo=FALSE, out.width="100%", fig.width=5, fig.height=4}
+costs_all |>
+  filter(sex == "total", canton != "CH", year == 2024) |>
+  ggplot(aes(x = canton, y = cost_pc, group = 1)) +
+  geom_line() +
+  geom_point() +
+  labs(x = NULL, y = "Costs per insured person (CHF), 2024") +
+  theme_bw() +
+  theme(axis.text.x = element_text(angle = 90, vjust = 0.5))
+```
+
+:::
+
+::: {.column width="48%"}
+
+#### ❌ or ✅?
+
+```{r echo=FALSE, out.width="100%", fig.width=5, fig.height=4}
+costs_all |>
+  filter(sex == "total", canton != "CH", year == 2024) |>
+  ggplot(aes(x = reorder(canton, cost_pc), y = cost_pc)) +
+  geom_col() +
+  coord_flip() +
+  labs(x = NULL, y = "Costs per insured person (CHF), 2024") +
+  theme_bw()
+```
+
+:::
+:::
+
+::: {.fragment}
+Bars separate categorical values. Trends or connections between cantons are meaningless.
+:::
+
+
+## Example: Continuous values
+
+::: {.columns}
+
+::: {.column width="48%"}
+
+#### ❌ or ✅?
+
+```{r echo=FALSE, out.width="100%", fig.width=5, fig.height=4}
+costs_all |>
+  filter(sex == "total", canton %in% c("GE", "AI", "CH")) |>
+  ggplot(aes(x = year, y = cost_pc, color = canton)) +
+  geom_line(linewidth = 1) +
+  labs(x = NULL, y = "Costs per insured person (CHF)", color = NULL) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+:::
+
+::: {.column width="48%"}
+
+#### ❌ or ✅?
+
+```{r echo=FALSE, out.width="100%", fig.width=5, fig.height=4}
+costs_all |>
+  filter(sex == "total", canton %in% c("GE", "AI", "CH")) |>
+  ggplot(aes(x = year, y = cost_pc, fill = canton)) +
+  geom_col(position = "dodge") +
+  labs(x = NULL, y = "Costs per insured person (CHF)", fill = NULL) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+:::
+:::
+
+::: {.fragment}
+Lines show trends.
+:::
+
+
+## Example: Area or position?
+
+::: {.columns}
+
+::: {.column width="48%"}
+
+#### ❌ or ✅?
+
+```{r echo=FALSE, out.width="100%", fig.width=5, fig.height=4}
+costs_all |>
+  filter(canton != "CH", sex != "total", year == 2024) |>
+  summarise(mean_cost = mean(cost_pc), .by = sex) |>
+  ggplot(aes(x = sex, y = mean_cost)) +
+  geom_col(fill = "#4a8fd6", width = 0.5) +
+  labs(x = NULL, y = "Mean costs per insured person (CHF), 2024") +
+  theme_bw()
+```
+
+:::
+
+::: {.column width="48%"}
+
+#### ❌ or ✅?
+
+```{r echo=FALSE, out.width="100%", fig.width=5, fig.height=4}
+costs_all |>
+  filter(canton != "CH", sex != "total", year == 2024) |>
+  ggplot(aes(x = sex, y = cost_pc)) +
+  geom_jitter(width = 0.1, alpha = 0.5, color = "#4a8fd6") +
+  stat_summary(fun = mean, geom = "point", size = 5, shape = 18) +
+  labs(x = NULL, y = "Costs per insured person (CHF), 2024") +
+  theme_bw()
+```
+
+:::
+:::
+
+::: {.fragment style="font-size: 90%;"}
+*More contentious*... Means are still represented as bars with confidence intervals in many research papers. But it is not ideal: A mean is a position, not an area, and a bars hide the spread between cantons.
+:::
 
 
 
@@ -405,7 +1093,8 @@ include_graphics("../../img/tufte.jpg")
 ::::
 
 
-## Lie Factor, or strive for graphical integrity
+
+# Effective data visualization:<br>Lie Factor, or strive for graphical integrity
 
 :::: {.columns}
 
@@ -427,20 +1116,20 @@ include_graphics("../../img/doctors_tufte.jpg")
 ```
 :::
 
-<!-- # Lie factor of 2.25 -->
-<!-- From 1964 to 1990, 55% reduction in the number of doctors (from 27% to 12%). The number on the far left (27%) is a little over double the number on the far right (12%), so the picture of doctor on the left is a little more than twice as tall as the doctor on the right. The height of the doctor goes from around 8cm to 4cm on my screen.
-The problem is that these doctors have width in addition to height and that the size of each doctor is proportional to both its width and its height. So the size of the doctor on the left is far more than twice the size of the doctor on the right.
-The data increases by 2.25 from right to left. The picture increases by 5.0625 (squared). This is a lie factor of 2.25. -->
+<!-- # Lie factor of about 1.8 -->
+<!-- From 1964 to 1990, 56% reduction in the share of family doctors (from 27% to 12%). The number on the far left (27%) is a little over double the number on the far right (12%), so the picture of doctor on the left is about twice as tall as the doctor on the right. The height of the doctor goes from around 8cm to 4cm on my screen (ratio 2).
+The problem is that these doctors have width in addition to height and that the size of each doctor is proportional to both its width and its height. If the width shrinks by the same factor as the height, the area ratio is 2 x 2 = 4. So the size of the doctor on the left is about four times the size of the doctor on the right.
+The data increases by 2.25 from right to left. The picture increases by 4 (area). Lie factor = 4 / 2.25 = about 1.8.
+Height alone (ratio 2 vs 2.25) would be roughly honest; the distortion comes from the area.
+Caveat: with Tufte's formula on percentage changes, the result depends on the direction (decrease: 75% / 56% = 1.35; increase: 300% / 125% = 2.4). Tufte reports 2.8 from his own measurements of the original. -->
+
 
 ```{r, echo=FALSE, eval = FALSE}
-effect_data <- 27/12 #2.25
-effect_size <- (27*(3*effect_data))/(12*3)
-effect_data^2
-effect_size/(effect_data)
-
-effect_data <- (12/27 )
-effect_size <- (12*(3))/(27*3*effect_data)
-effect_size/(effect_data)
+# Assume the height goes exactly the 2.25 increase
+ratio_cm <- 8/4
+effect_data <- 27 / 12 #2.25
+effect_size <- (12 * 3 * ratio_cm^2) / (12 * 3)
+effect_size / (effect_data)
 ```
 
 ::::
@@ -453,12 +1142,12 @@ effect_size/(effect_data)
 ::: {.column width="50%"}
 <br>
 
-Lie Factor = $\frac{\text{Yang had 39.1% of total ink}}{\text{Yang had 22.5%}}$ = 1.74
+Lie Factor = $\frac{\text{Yang had 39.1\% of total ink}}{\text{Yang had 27.3\% of the votes shown}}$ = 1.43
 :::
 
 ::: {.column width="50%"}
 ```{r, echo=FALSE, out.width = "100%", fig.align='center',  purl=FALSE}
-include_graphics("../../img/yangPOLL.jpg")
+include_graphics("../../img/yangPoll.jpg")
 ```
 :::
 
@@ -469,18 +1158,31 @@ include_graphics("../../img/yangPOLL.jpg")
 <!-- Biden: 6*1.5 = 9 -->
 <!-- Warren: 5*1.5 = 7.5 -->
 
-<!-- In reality: 22.5/(22.5+21+17.9+11.5+9.6) = 27.27% -->
+<!-- In reality: 22.5/(22.5+21+17.9+11.5+9.6) = 27.27%  17.5 rest-->
 <!-- In the graph: 25/(25+12+10.5+9+7.5) = 39.1%, or 43.2% larger -->
 ::::
 
 ## Thou shalt not truncate the Y axis.
 
-```{r, echo=FALSE, out.width = "50%", fig.align='center',  purl=FALSE}
+
+::: {.columns}
+
+::: {.column}
+```{r, echo=FALSE, out.width = "70%", fig.align='center',  purl=FALSE}
 include_graphics("../../img/carlson.png")
 ```
-
 <!-- In reality, the effect is 18.5%  (77/65) -->
 <!-- In the graph, the effect is 9.24 larger (19/7) -->
+:::
+
+::: {.column}
+```{r, echo=FALSE, out.width = "70%", fig.align='center',  purl=FALSE, fig.cap = "Source: [Lead Stories 2026](https://leadstories.com/hoax-alert/2026/02/fact-check-white-house-steel-production-chart-not-accurate-picture-of-growth-rate.html)"}
+include_graphics("../../img/WHSteelchart.jpg")
+```
+:::
+
+:::
+
 
 
 ## Thou shalt not truncate the Y axis.
@@ -488,6 +1190,64 @@ include_graphics("../../img/carlson.png")
 ```{r echo= FALSE, out.width="120%", fig.align="center", fig.cap = "Source: [The lie factor and the baseline paradox](https://nightingaledvs.com/the-lie-factor-and-the-baseline-paradox/)" }
 include_graphics("https://i0.wp.com/nightingaledvs.com/wp-content/uploads/2021/06/Hilje-6.png?resize=768%2C433&ssl=1")
 ```
+
+
+
+## Thou shalt not truncate the Y axis.
+
+::: {.columns}
+
+::: {.column width="32%"}
+
+#### ❌
+
+```{r echo=FALSE, out.width="100%", fig.width=3.33, fig.height=3}
+costs |>
+  ggplot(aes(x = year, y = cost_pc)) +
+  geom_col(fill = "#4a8fd6", width = 0.6) +
+  coord_cartesian(ylim = c(3000, 5000)) +
+  labs(x = NULL, y = "Costs per insured person (CHF)") +
+  theme_bw()
+```
+
+:::
+
+::: {.column width="32%"}
+
+#### (✅)
+
+```{r echo=FALSE, out.width="100%", fig.width=3.33, fig.height=3}
+costs |>
+  ggplot(aes(x = year, y = cost_pc)) +
+  geom_line(color = "#4a8fd6") +
+  geom_point(color = "#4a8fd6", size = 2.5) +
+  coord_cartesian(ylim = c(3000, 5000)) +
+  labs(x = NULL, y = "Costs per insured person (CHF)") +
+  theme_bw()
+```
+
+:::
+
+::: {.column width="32%"}
+
+#### ✅
+
+```{r echo=FALSE, out.width="100%", fig.width=3.33, fig.height=3}
+costs |>
+  ggplot(aes(x = year, y = cost_pc)) +
+  geom_col(fill = "#4a8fd6", width = 0.6) +
+  coord_cartesian(ylim = c(0, 5000)) +
+  labs(x = NULL, y = "Costs per insured person (CHF)") +
+  theme_bw()
+```
+
+:::
+:::
+
+- Bars are read as **length**, so they must start at zero: here the 2024 bar looks \~13 times taller than 2010 (1694.- vs 133.-), but costs grew by 50%.
+- To zoom in, use points or lines, which are read as **positions**. The lie factor is not completely gone, but it is less problematic (Tufte's [Baseline principle](https://www.edwardtufte.com/notebook/baseline-for-amount-scale/ "*In general, in a time series, use a baseline that shows the data, not the zero point. […] don’t spend a lot of empty vertical space trying to reach down to the zero point at the cost of hiding what is going on in the data line itself.*")).
+
+
 
 
 ## Avoid pie charts
@@ -539,11 +1299,31 @@ grid.arrange(pie_chart, pie_chart2, ncol = 2)
 
 ```
 
-"All variations lead to overestimation of small values and underestimation of large ones." [Kosara et al, 2018](https://diglib.eg.org/server/api/core/bitstreams/b0fc6407-96c8-4127-b1cb-6ca990b2ddb0/content)
+::: {style="font-size: 90%;"}
+- No accurate comparisons: humans judge areas, angles, and arc lengths less precisely than bars
+- No comparison across several pies!
+- "All variations lead to overestimation of small values and underestimation of large ones." [Kosara et al, 2018](https://diglib.eg.org/server/api/core/bitstreams/b0fc6407-96c8-4127-b1cb-6ca990b2ddb0/content)
+- OK: part-to-whole, large differences
+:::
+<!--
+ 1. Comparing slices is less accurate than comparing bars.
+  Cleveland & McGill (1984, JASA, "Graphical Perception") ranked how accurately people read different visual encodings: position on a common scale best, then length, then angle, then area. Pies rely on angle and area, bars on position and length. Heer & Bostock (2010) replicated this ranking with crowdsourced experiments. In practice:
+  - Similar slices (like your 18 vs 20 vs 21) are almost impossible to rank in a pie, but easy in bars.
+  - Comparisons across several pies (your three-pie slide) are even harder: the slices sit at different angles and positions in each pie.
 
+  2. Small values look too big, large values too small.
+  Kosara and colleagues found systematic bias in reading pie slices: small shares are overestimated and large ones underestimated. Skau & Kosara (2016) also found that people read pies mainly by arc length and area, not by angle, as long assumed.
 
+  3. Many slices don't work.
+  With more than about 5 slices, labels collide, colours become hard to tell apart, and small slices disappear. That's a design limit rather than an experimental finding, but it's uncontroversial.
 
-## Avoid pie charts, please!
+  What pies do reasonably well:
+  - A single part-to-whole message ("about a quarter", "more than half"). Simkin & Hastie (1987) and Spence & Lewandowsky (1991) found pies about as good as bars for judging a share of the whole. Readers use the 25% / 50% / 75% landmarks.
+  - Two or three slices with clearly different sizes, like your 85/15 pie.
+
+-->
+
+## Which model is the largest in each pie? 🤔
 
 ```{r, echo=TRUE, out.width = "100%", fig.align='center',  purl=FALSE}
 #| code-fold: true
@@ -605,6 +1385,10 @@ c <- plot_pie(data3, c(10,29,50,75,93))
 a + b + c
 ```
 
+::: {.fragment}
+#### Rank the five models in each pie.
+:::
+
 ## Avoid pie charts, please!
 ```{r, echo=FALSE, out.width = "80%", fig.align='center',  purl=FALSE}
 a <- plot_bar(data1)
@@ -617,6 +1401,26 @@ a + b + c
 (Source: My own experience, [The Issue with Pie Charts](https://www.data-to-viz.com/caveat/pie.html))
 :::
 
+##
+
+"A table is nearly always better than a dumb pie chart; the only worse design than a pie chart is several of them, for then the viewer is asked to compare quantities located in spatial disarray both within and between pies. ... Given their low data-density and failure to order numbers along a visual dimension, pie charts should never be used." — Edward R. Tufte, [*The Visual Display of Quantitative Information*](https://edwardtufte.com) (2nd ed., 2001, p. 178)
+
+
+## A famous example of pie-chart misuse {visibility="hidden"}
+
+```{r, echo=FALSE, out.width = "70%", fig.align='center',  purl=FALSE, fig.caption = "[The Issue with Pie Charts](https://www.engadget.com/2008-01-15-live-from-macworld-2008-steve-jobs-keynote.html)"}
+include_graphics("../../img/apple_piechart.jpg")
+```
+
+Steve Jobs at Macworld 2008 keynote.
+
+<!--
+- 3D effect of the pie chart misleads the audience thinks that the iPhone is the 2nd place in the market share. The chart is tilted, which looks the bottom part of the chart is closer to the screen than the top, and it makes the proportion of the green seem to be bigger than the purple.
+- There are no labels of each category on the pie chart, only includes numbers. Audiences need to figure out each proportion stands for what products by looking at the legend. And also the pie chart itself could not show clearly comparison between each category. One reason is that the chart is the 3D version (mentioned above), and another reason is that the audience needs to compare the percentage by comparing the angles of each category. Since the graph wants to present that the iPhone is the 3rd place of the market share (19.5%) and the figure of the 2nd place is 21.2%, the angles are no much differences between these two numbers. Pie charts could be used to present a huge difference while it is not suitable for this case.
+- Neither layout or colour scales in the pie chart shows the ordinal of market shares by different brands. The segment of the pie charts is not layout ascending/descending, and there are no colour scales in the pie charts to show the trending, even the legend is not sorted.
+
+https://rstudio-pubs-static.s3.amazonaws.com/531193_9c099a374b2445399a605f7b33a2b3fd.html
+-->
 
 ## Different types of colors for different types of data
 
@@ -675,6 +1479,8 @@ grid.arrange(p2, p3, p4, p1, ncol = 2)
 
 
 
+# Effective data visualization:<br>Data-ink Ratio, or only what matters should be reported
+
 
 ## Only what matters should be reported
 
@@ -685,7 +1491,7 @@ grid.arrange(p2, p3, p4, p1, ncol = 2)
   - **Data ink**: data points and measured quantities, such as the dots in a scatter plot
   - **Non-data ink**: functional marks such as titles, labels, axes, gridlines and tick points or decorative marks
 
-#### Idea: maximize data-ink ratio
+##### Idea: maximize data-ink ratio
 
   - Limits to this approach: we still need some ink to interpret and understand the data.
   - No chart junk!
@@ -697,45 +1503,52 @@ grid.arrange(p2, p3, p4, p1, ncol = 2)
 library(gridExtra)
 library(ggthemes)
 
-# High data-ink ratio graph (plot1)
-plot1 <- mtcars |>
-  group_by(cyl) |>
-  count() |>
-  ggplot(aes(x = as.factor(cyl), y = n, fill = as.factor(cyl), label = n)) +
-  geom_bar(stat = "identity") +
-  geom_label(color = "white", fontface = "bold", show.legend = FALSE) +
+cyl_counts <- mtcars |>
+  count(cyl) |>
+  mutate(cyl = factor(cyl))
+
+# Low data-ink ratio (plot1): every extra element repeats or decorates the data
+plot1 <- cyl_counts |>
+  ggplot(aes(x = cyl, y = n, fill = cyl, label = n)) +
+  geom_col(color = "black", linewidth = 1.2) +               # heavy borders
+  geom_label(fill = "white", fontface = "bold", size = 6) +  # numbers repeat the y-axis
   labs(
     title = "Car Cylinder Count with Low Data-Ink Ratio",
-    subtitle = "Detailed representation with color, labels, and gridlines",
+    subtitle = "Colour, legend, borders, background and double gridlines",
     x = "Number of Cylinders",
-    y = "Count of Cars"
+    y = "Count of Cars",
+    fill = "Cylinders"                                        # legend repeats the x-axis
   ) +
-  theme_minimal() +
+  scale_fill_manual(values = c("#e41a1c", "#377eb8", "#4daf4a")) +
+  scale_y_continuous(breaks = 0:14) +                         # a tick for every car
+  theme_bw() +
   theme(
-    panel.background = element_rect(fill = "lightblue", color = NA),
-    panel.grid.major = element_line(color = "gray70", size = 0.5),
-    panel.grid.minor = element_line(color = "gray85", size = 0.25),
-    legend.position = "none",
-    plot.title = element_text(face = "bold", size = 16),
-    plot.subtitle = element_text(size = 12, color = "gray20")
+    panel.background  = element_rect(fill = "lightblue"),
+    plot.background   = element_rect(fill = "lightyellow", color = "black", linewidth = 2),
+    panel.border      = element_rect(color = "black", linewidth = 1.5),
+    panel.grid.major  = element_line(color = "gray40", linewidth = 0.6),
+    panel.grid.minor  = element_line(color = "gray60", linewidth = 0.4, linetype = "dashed"),
+    legend.background = element_rect(color = "black"),
+    legend.position   = "bottom",
+    plot.title        = element_text(face = "bold", size = 16),
+    plot.subtitle     = element_text(size = 12, color = "gray20")
   )
 
-# Minimalist graph (plot2)
-plot2 <- mtcars |>
-  group_by(cyl) |>
-  count() |>
-  ggplot(aes(x = as.factor(cyl), y = n)) +
-  geom_bar(stat = "identity", fill = "gray50") +
+# High data-ink ratio (plot2): only the data and what is needed to read it
+plot2 <- cyl_counts |>
+  ggplot(aes(x = cyl, y = n, label = n)) +
+  geom_col(fill = "gray50", width = 0.6) +
+  geom_text(vjust = -0.5, size = 5) +                         # values on the bars, so no y-axis needed
   labs(
     title = "Car Cylinder Count with High Data-Ink Ratio",
     x = "Number of Cylinders",
-    y = "Count of Cars"
+    y = NULL
   ) +
-  theme_minimal() +
+  theme_minimal(base_size = 14) +
   theme(
-    plot.title = element_text(face = "bold", size = 14),
-    axis.title = element_text(size = 10),
-    axis.text = element_text(size = 8)
+    panel.grid  = element_blank(),
+    axis.text.y = element_blank(),
+    plot.title  = element_text(face = "bold", size = 14)
   )
 
 # Arrange both plots side by side
@@ -746,45 +1559,52 @@ grid.arrange(plot1, plot2, ncol = 2)
 library(gridExtra)
 library(ggthemes)
 
-# High data-ink ratio graph (plot1)
-plot1 <- mtcars |>
-  group_by(cyl) |>
-  count() |>
-  ggplot(aes(x = as.factor(cyl), y = n, fill = as.factor(cyl), label = n)) +
-  geom_bar(stat = "identity") +
-  geom_label(color = "white", fontface = "bold", show.legend = FALSE) +
+cyl_counts <- mtcars |>
+  count(cyl) |>
+  mutate(cyl = factor(cyl))
+
+# Low data-ink ratio (plot1): every extra element repeats or decorates the data
+plot1 <- cyl_counts |>
+  ggplot(aes(x = cyl, y = n, fill = cyl, label = n)) +
+  geom_col(color = "black", linewidth = 1.2) +               # heavy borders
+  geom_label(fill = "white", fontface = "bold", size = 6) +  # numbers repeat the y-axis
   labs(
     title = "Car Cylinder Count with Low Data-Ink Ratio",
-    subtitle = "Detailed representation with color, labels, and gridlines",
+    subtitle = "Colour, legend, borders, background and double gridlines",
     x = "Number of Cylinders",
-    y = "Count of Cars"
+    y = "Count of Cars",
+    fill = "Cylinders"                                        # legend repeats the x-axis
   ) +
-  theme_minimal() +
+  scale_fill_manual(values = c("#e41a1c", "#377eb8", "#4daf4a")) +
+  scale_y_continuous(breaks = 0:14) +                         # a tick for every car
+  theme_bw() +
   theme(
-    panel.background = element_rect(fill = "lightblue", color = NA),
-    panel.grid.major = element_line(color = "gray70", size = 0.5),
-    panel.grid.minor = element_line(color = "gray85", size = 0.25),
-    legend.position = "none",
-    plot.title = element_text(face = "bold", size = 16),
-    plot.subtitle = element_text(size = 12, color = "gray20")
+    panel.background  = element_rect(fill = "lightblue"),
+    plot.background   = element_rect(fill = "lightyellow", color = "black", linewidth = 2),
+    panel.border      = element_rect(color = "black", linewidth = 1.5),
+    panel.grid.major  = element_line(color = "gray40", linewidth = 0.6),
+    panel.grid.minor  = element_line(color = "gray60", linewidth = 0.4, linetype = "dashed"),
+    legend.background = element_rect(color = "black"),
+    legend.position   = "bottom",
+    plot.title        = element_text(face = "bold", size = 16),
+    plot.subtitle     = element_text(size = 12, color = "gray20")
   )
 
-# Minimalist graph (plot2)
-plot2 <- mtcars |>
-  group_by(cyl) |>
-  count() |>
-  ggplot(aes(x = as.factor(cyl), y = n)) +
-  geom_bar(stat = "identity", fill = "gray50") +
+# High data-ink ratio (plot2): only the data and what is needed to read it
+plot2 <- cyl_counts |>
+  ggplot(aes(x = cyl, y = n, label = n)) +
+  geom_col(fill = "gray50", width = 0.6) +
+  geom_text(vjust = -0.5, size = 5) +                         # values on the bars, so no y-axis needed
   labs(
     title = "Car Cylinder Count with High Data-Ink Ratio",
     x = "Number of Cylinders",
-    y = "Count of Cars"
+    y = NULL
   ) +
-  theme_minimal() +
+  theme_minimal(base_size = 14) +
   theme(
-    plot.title = element_text(face = "bold", size = 14),
-    axis.title = element_text(size = 10),
-    axis.text = element_text(size = 8)
+    panel.grid  = element_blank(),
+    axis.text.y = element_blank(),
+    plot.title  = element_text(face = "bold", size = 14)
   )
 
 # Arrange both plots side by side
@@ -827,6 +1647,10 @@ include_graphics("https://img.pagecloud.com/6e1pFdr0cwYRNL4ehktNetsGuCI=/936x0/f
 
 ::::
 
+
+# Effective data visualization:<br>Data density
+
+
 ## Data density
 
 The data density takes the number of data points that are being graphed relative to the physical size of the graphic to capture the principle of aiming to present many numbers in a small space:
@@ -846,28 +1670,42 @@ two_by_two_matrix <- data.frame(candidate = c("Trump", "Harris"),
 
 ::: {.column width="50%"}
 
-```{r echo=FALSE, eval = TRUE, out.width = "90%", message=FALSE, warning=FALSE, fig.align='center'}
+#### (1) Graph
+```{r echo=FALSE, eval = TRUE, out.width = "90%", fig.width=5.5, fig.height=4.5, message=FALSE, warning=FALSE, fig.align='center'}
 ggplot(two_by_two_matrix, aes(x = candidate, y = votes)) +
-  geom_col(fill = "skyblue") +
-  geom_text(aes(label = votes), vjust = -0.5) +
+  geom_col(fill = "skyblue", width = 0.6) +
+  geom_text(aes(label = votes), vjust = -0.5, size = 6) +
   labs(subtitle = "Data Density Example",
        title = "Election results",
        x = "Candidate",
        y = "Votes") +
-  theme_minimal()
+  theme_minimal(base_size = 16) +
+  theme(panel.grid.minor = element_blank(),
+        panel.grid.major.x = element_blank(),
+        plot.title = element_text(face = "bold"))
 ```
 
 :::
 
 ::: {.column width="30%"}
 
-```{r echo=FALSE, eval = TRUE, out.width = "100%", message=FALSE, warning=FALSE, fig.align='center'}
+#### (2) Table
+```{r echo=FALSE, eval = TRUE, out.width = "70%", message=FALSE, warning=FALSE, fig.align='center'}
 library(gtExtras)
 two_by_two_matrix |>
   gt() |>
   tab_header(
     title = md("Election results"),
     subtitle = md("Data Density Example")
+  ) |>
+  tab_options(
+    table.font.size = px(18),
+    heading.title.font.size = px(20),
+    heading.subtitle.font.size = px(16),
+    heading.padding = px(2),
+    column_labels.padding = px(4),
+    data_row.padding = px(4),
+    table.width = pct(80)
   )
 ```
 <!-- Give people the data so they can exercise their full powers – don’t limit them. Give the control of the information to the viewer instead of the editor. -->
@@ -876,28 +1714,16 @@ two_by_two_matrix |>
 :::
 
 ::: {.column width="20%"}
+#### (3) Text
+
 **49.8% voted for Trump, 48.3% for Harris.**
 :::
 
 ::::
 
-:::: {.columns}
-
-::: {.column width="50%"}
-(1) Graph
-:::
-
-::: {.column width="30%"}
-(2) Table
-:::
-
-::: {.column width="20%"}
-(3) Text
-:::
-
-::::
 
 
+# Data visualization: from a graph to a story
 
 ## Data visualization: from a graph to a story
 
@@ -910,8 +1736,96 @@ two_by_two_matrix |>
 <br>
 
 - Be simple and avoid unnecessary fanciness.
-- Avoid pie charts and 3D charts.
+- Apply the ***drunk grandma*** principle 👵 [meme in the making...]
 
+
+
+## Back to our example...
+
+```{r, echo=FALSE, out.width = "80%", fig.align='center',  purl=FALSE}
+include_graphics("../../img/example_mokke_2026.png")
+```
+
+
+
+## Applying our principles: levels and rates
+
+```{r echo=TRUE, out.width="80%", fig.align="center", fig.width=8, fig.height=4.5, message=FALSE, warning=FALSE}
+#| code-fold: true
+#| code-summary: "Show code"
+library(patchwork)
+
+p_level <- costs |>
+  ggplot(aes(x = year, y = cost_pc)) +
+  geom_line(color = "#4a8fd6", linewidth = 1) +
+  geom_point(color = "#4a8fd6", size = 2) +
+  annotate("text", x = 2010, y = 5100, hjust = 0, fontface = "bold",
+           color = "#4a8fd6", label = "Costs per insured person (CHF)") +
+  scale_y_continuous(
+    labels = scales::label_comma(big.mark = "'"),
+    limits = c(3000, 5200)
+  ) +
+  labs(x = NULL, y = NULL) +
+  theme_minimal(base_size = 12) +
+  theme(panel.grid.minor = element_blank(), axis.text.x = element_blank())
+
+p_growth <- costs |>
+  ggplot(aes(x = year, y = growth)) +
+  geom_col(fill = "#0d1b2a", width = 0.6) +
+  geom_hline(yintercept = 0) +
+  annotate("text", x = 2010, y = 0.07, hjust = 0, fontface = "bold",
+           color = "#0d1b2a", label = "Growth compared to previous year") +
+  scale_y_continuous(labels = scales::label_percent(accuracy = 1)) +
+  labs(x = NULL, y = NULL) +
+  theme_minimal(base_size = 12) +
+  theme(panel.grid.minor = element_blank())
+
+p_level / p_growth
+```
+
+
+
+
+
+## A story version
+
+```{r echo=TRUE, out.width="80%", fig.align="center", fig.width=8, fig.height=4.5, message=FALSE, warning=FALSE}
+#| code-fold: true
+#| code-summary: "Show code"
+costs |>
+  mutate(covid = year %in% c(2020, 2021)) |>
+  ggplot(aes(x = year, y = growth)) +
+  annotate("rect", xmin = 2019.5, xmax = 2021.5, ymin = -Inf, ymax = Inf,
+           fill = "grey90") +
+  annotate("text", x = 2020.5, y = 0.085, label = "COVID",
+           fontface = "bold", color = "grey40") +
+  geom_col(aes(fill = covid), width = 0.6, show.legend = FALSE) +
+  geom_hline(yintercept = 0) +
+  geom_text(
+    data = ~ filter(.x, covid),
+    aes(label = scales::percent(growth, accuracy = 0.1),
+        vjust = if_else(growth < 0, 1.5, -0.5)),
+    fontface = "bold", color = "#c0392b"
+  ) +
+  scale_fill_manual(values = c(`FALSE` = "grey60", `TRUE` = "#c0392b")) +
+  scale_y_continuous(labels = scales::label_percent(accuracy = 1),
+                     limits = c(-0.02, 0.09)) +
+  scale_x_continuous(breaks = seq(2010, 2024, by = 2)) +
+  labs(
+    x = NULL, y = NULL,
+    title = "COVID delayed costs, it did not reduce them",
+    subtitle = "Cost growth compared to previous year",
+    caption = "Healthcare brutto costs, source: MOKKE BAG"
+    ) +
+  theme_minimal(base_size = 12) +
+  theme(panel.grid.minor = element_blank(), panel.grid.major.x = element_blank(),
+        plot.title = element_text(face = "bold"),
+        plot.subtitle = element_text(size = 10, color = "grey30"))
+```
+
+
+
+# Conclusion
 
 ## Have fun with ggplot
 
@@ -933,9 +1847,98 @@ include_graphics("../../img/meme_ggplot.jpg")
 ::::
 
 
-# A Design problem (self-study)
+## For next time: *Tell me a story*
 
-## A Design Problem
+##### How fast did costs grow in Switzerland and per canton?
+
+- Comparing CHF levels is not visually compelling (e.g., Geneva has always been more expensive than Appenzell).
+- We want to know how growth compares between cantons.
+
+#### Your task for next time
+
+1. Keep only the totals (`sex == "total"`).
+2. For each canton, compute an **index with 1997 = 100**
+3. Plot one line per canton and for Switzerland as a country.
+
+#### Please send me your code by Tuesday, 8 December 2026, 17:00.
+
+
+
+
+## Index to a base year (1997 = 100) 🔍 {visibility="hidden"}
+
+```{r index}
+indexed <- costs_all |>
+  filter(sex == "total") |>
+  mutate(index = 100 * cost_pc / cost_pc[year == 1997], .by = canton)
+
+indexed |>
+  filter(year == 2024) |>
+  arrange(desc(index)) |>
+  select(canton, region, cost_pc, index) |>
+  slice(c(1:3, (n() - 2):n()))      # fastest and slowest growth
+```
+
+Levels and growth tell different stories: the cheapest cantons in 1997 (AI, NW, AR) tripled, Geneva "only" doubled. So cantons converge in relative terms, while the sd in CHF (previous section) grew from 440 to 665. Nice discussion: *converging or diverging? It depends on the measure.*
+
+
+
+# Self-study I:<br>The grammar of graphics in action
+
+## The grammar of graphics in action
+
+Example from [A Comprehensive Guide to the Grammar of Graphics for Effective Visualization of Multi-dimensional Data](https://towardsdatascience.com/a-comprehensive-guide-to-the-grammar-of-graphics-for-effective-visualization-of-multi-dimensional-1f92b4ed4149) using the built-in `mtcars` dataset in R.
+
+```{r echo= TRUE, fig.align="center"}
+head(mtcars) # mtcars is a built-in dataset in R
+```
+
+
+## From two dimensions...
+```{r echo= TRUE, fig.align="center"}
+ggplot(mtcars, aes(x = wt, y = mpg)) +
+  geom_point() +
+  theme_bw()
+```
+
+
+## To three dimensions...
+
+```{r echo= TRUE, fig.align="center"}
+ggplot(mtcars, aes(x = wt, y = mpg, color=factor(gear))) +
+  geom_point() +
+  theme_bw()
+```
+
+## To four dimensions...
+
+```{r echo= TRUE, fig.align="center"}
+ggplot(mtcars, aes(x = wt, y = mpg, color=factor(gear), size = cyl)) +
+  geom_point() +
+  theme_bw()
+```
+
+
+## To five dimensions
+```{r echo= TRUE, fig.align="center"}
+ggplot(mtcars, aes(x = wt, y = mpg, color=factor(gear), size = cyl)) +
+  geom_point() +
+  facet_wrap(~am) +
+  theme_bw()
+```
+
+## To six dimensions
+```{r echo= TRUE, fig.align="center"}
+ggplot(mtcars, aes(x = wt, y = mpg, color=factor(gear), size = cyl)) +
+  geom_point() +
+  facet_grid(am ~ carb) +
+  theme_bw()
+```
+
+
+
+
+# Self-study II:<br>A design problem
 
 What is wrong with the graph below? Create your own version of the graph. If we have time, we will solve this example in class. If not, try to solve it on your own before you check the detailed solution below.
 

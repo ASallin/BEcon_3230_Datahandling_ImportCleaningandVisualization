@@ -57,6 +57,10 @@ project:
     - materialsLecture/slides/html/09_EDA_visualization.html
     - materialsLecture/scripts/Lecture9_EDA.R
     - data/health_costs_canton.xlsx
+    - materialsExercises/05_data_analysis/exercises/05_data_analysis_handout.html
+    - materialsExercises/05_data_analysis/exercises/05_data_analysis_sample_solution.html
+    - materialsLecture/slides/html/10_visualization.html
+    - materialsLecture/scripts/Lecture10_Script.R
 
 website:
   title: "Data Handling 2026"
