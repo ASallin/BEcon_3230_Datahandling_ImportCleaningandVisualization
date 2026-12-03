@@ -13,22 +13,19 @@ format:
     height: 720
     smaller: true
     embed-resources: true
-    self-contained: true
     slide-number: c
     theme: ../../style/hsgtheme_slides.scss
 highlight-style: dracula
 cache: false
 execute:
   echo: true
+  cache: true
 ---
 
 ```{r set-options, echo=FALSE, message=FALSE, warning=FALSE, cache=FALSE}
 options(width = 100)
 library(knitr)
-library(dplyr)
 library(tidyverse)
-library(tidyr)
-library(ggthemes)
 ```
 
 
@@ -120,7 +117,9 @@ Sources: [R4DS Chapter 10](https://r4ds.hadley.nz/eda).
   - A **table** typically contains rows and columns, and the **values are represented by text**.
 
 
-#### ❗Tables and graphs should be self-referencing and require the *least effort* from the reader. {style="margin-top: 0.8em;"}
+[]{style="display: block; height: 20px;"}
+
+#### ❗Tables and graphs should be self-referencing and require the *least effort* from the reader.
 
 
 
@@ -367,8 +366,8 @@ include_graphics("../../img/example_mokke_2026.png")
 ::: {.column}
 
 ```{r echo=TRUE, warning=FALSE}
-#| code-line-numbers: "|1-2|4-6|8-17|19-21"
-#| attr-source: 'data-fragment-index="0"'
+#| code-line-numbers: "1-2|4-6|8-17|19-21"
+#| attr-source: 'data-fragment-index="1"'
 
 library(readxl)
 costs <- read_excel("../../data/health_costs_canton.xlsx")
@@ -405,7 +404,7 @@ document.querySelectorAll("[data-fragment-index] > pre > code, pre[data-fragment
 
 ::: {.column}
 
-::: {.fragment fragment-index=0 style="font-size: 90%;"}
+::: {style="font-size: 90%;"}
 - **Load data** from last time
 :::
 ::: {.fragment fragment-index=1 style="font-size: 90%;"}
@@ -422,9 +421,6 @@ document.querySelectorAll("[data-fragment-index] > pre > code, pre[data-fragment
 
 :::
 :::
-
-
-## Producing the main plot: students' examples
 
 
 
@@ -596,8 +592,9 @@ costs |>
   mokke_style
 ```
 
+::: {style="font-size: 90%;"}
 A legend only appears for aesthetics **mapped inside `aes()`**. So we move `fill` and `color` from fixed values into the `aes()` of each geometry. **Note:** Not exam-relevant!
-
+:::
 
 
 
@@ -799,7 +796,6 @@ costs_g |>
 ::: {.column}
 #### A. <!-- Andrei-->
 ```{r echo=FALSE, eval = FALSE, out.width="100%", fig.width=5.5, fig.height=4, message=FALSE, warning=FALSE}
-
 costs_full |>
     filter(canton == "CH", sex == "total") |> # 1. Data
     ggplot(aes(x = year, y = cost_pc)) + # 2. Aesthetics
@@ -823,7 +819,6 @@ costs_full |>
 
 #### O. <!-- Ottavio-->
 ```{r echo=FALSE, eval = FALSE, out.width="100%", fig.width=5.5, fig.height=4, message=FALSE, warning=FALSE}
-
 costs_full |>
     filter(canton == "CH", sex == "total") |>
     mutate(year = year) |>
@@ -845,10 +840,9 @@ costs_full |>
 :::
 
 
-## So... Is the model a good graph ⁉️ {.nostretch}
+## So... Is it a good graph ⁉️ {.nostretch}
 
-
-```{r echo=FALSE, out.width="100%", fig.width=10, fig.height=3.2, message=FALSE, warning=FALSE}
+```{r echo=FALSE, out.width="100%", fig.width=10, fig.height=2.8, message=FALSE, warning=FALSE}
 # Where each solution puts 0% and how many CHF one percentage point is worth
 scalings <- tibble(
   name   = c("A.", "S.", "M.", "Lecture"),
@@ -856,7 +850,7 @@ scalings <- tibble(
   per_pt = c(150, 350, 200, 100)
 ) |>
   mutate(
-    who = paste0(name, "\n0% sits at ", scales::comma(zero, big.mark = "'"),
+    who = paste0(name, "\n0% at ", scales::comma(zero, big.mark = "'"),
                  " CHF\n1 pp = ", per_pt, " CHF"),
     who = factor(who, levels = who)
   )
@@ -874,22 +868,28 @@ costs |>
   facet_wrap(~ who, nrow = 1) +
   coord_cartesian(ylim = c(1500, 5000)) +
   scale_y_continuous(labels = scales::label_comma(big.mark = "'")) +
+  scale_x_continuous(breaks = c(2010, 2015, 2020)) +
   labs(x = NULL, y = NULL) +
   theme_minimal(base_size = 14) +
-  theme(panel.grid.minor = element_blank(), panel.grid.major.x = element_blank(),
-        strip.text = element_text(face = "bold", size = 14, hjust = 0),
-        plot.margin = margin(0, 0, 0, 0))
+  theme(
+    panel.spacing.x = unit(1.5, "lines"),
+    panel.grid.minor = element_blank(),
+    panel.grid.major.x = element_blank(),
+    strip.text = element_text(face = "bold", size = 11, hjust = 0),
+    plot.margin = margin(0, 0, 0, 0)
+    )
 ```
 
 
-#### Same data, different growth perception 🤔
+::: {style="font-size: 85%;"}
 
-- Every choice is correct, but arbitrary: the position of the line w.r.t the bars carries no information
-- Purely descriptive graph that answers two questions at once (high costs, and fast growth)
-- No story, no explanation
+- Same data... different growth perception 🤔: every choice is correct, but arbitrary, as the position of the line w.r.t the bars carries no information.<br>**-> Avoid dual axes: ["Dual axes: a favorite of tricksters"](https://www.junkcharts.com/dual-axes-a-favorite-of-tricksters/)**
+- Purely descriptive graph that answers two questions at once (high costs, and fast growth).
+:::
+
 
 <!--
-Choices made by each solution (grammar-of-graphics layers):
+Choices made by each solution (grammar-of-graphics layers), Claude's summary:
 
 | Choice                          | A.                              | S.                                  | M.                                        | Lecture                                   |
 |---------------------------------|---------------------------------|-------------------------------------|-------------------------------------------|-------------------------------------------|
@@ -930,12 +930,12 @@ Common thread: same data for everyone, and every row above is a decision the cod
 
 
 ::: {.aside}
-(Source: [Data Visualization Basics for Economists](https://hhsievertsen.github.io/EconDataBook/data-visualization-basics.html))
+Source: [Data Visualization Basics for Economists](https://hhsievertsen.github.io/EconDataBook/data-visualization-basics.html)
 :::
 
 
 
-## Example: Categorical values
+## Example: Categorical values, ❌ or ✅?
 
 ```{r echo=FALSE, message=FALSE}
 costs_all <- read_excel("../../data/health_costs_canton.xlsx")
@@ -945,9 +945,7 @@ costs_all <- read_excel("../../data/health_costs_canton.xlsx")
 
 ::: {.column width="48%"}
 
-#### ❌ or ✅?
-
-```{r echo=FALSE, out.width="100%", fig.width=5, fig.height=4}
+```{r echo=FALSE, out.width="90%", fig.width=4.5, fig.height=3.5}
 costs_all |>
   filter(sex == "total", canton != "CH", year == 2024) |>
   ggplot(aes(x = canton, y = cost_pc, group = 1)) +
@@ -962,35 +960,32 @@ costs_all |>
 
 ::: {.column width="48%"}
 
-#### ❌ or ✅?
-
-```{r echo=FALSE, out.width="100%", fig.width=5, fig.height=4}
+```{r echo=FALSE, out.width="90%", fig.width=4.5, fig.height=3.5}
 costs_all |>
   filter(sex == "total", canton != "CH", year == 2024) |>
   ggplot(aes(x = reorder(canton, cost_pc), y = cost_pc)) +
-  geom_col() +
+  geom_col(width = 0.7) +
   coord_flip() +
-  labs(x = NULL, y = "Costs per insured person (CHF), 2024") +
-  theme_bw()
+  labs(x = NULL, y = "CHF per insured person, 2024") +
+  theme_bw() +
+  theme(axis.text.y = element_text(size = 7.5))
 ```
 
 :::
 :::
 
 ::: {.fragment}
-Bars separate categorical values. Trends or connections between cantons are meaningless.
+**Bars separate categorical values.** Trends or connections between cantons are meaningless.
 :::
 
 
-## Example: Continuous values
+## Example: Continuous values, ❌ or ✅?
 
 ::: {.columns}
 
 ::: {.column width="48%"}
 
-#### ❌ or ✅?
-
-```{r echo=FALSE, out.width="100%", fig.width=5, fig.height=4}
+```{r echo=FALSE, out.width="90%", fig.width=4.5, fig.height=3.5}
 costs_all |>
   filter(sex == "total", canton %in% c("GE", "AI", "CH")) |>
   ggplot(aes(x = year, y = cost_pc, color = canton)) +
@@ -1004,9 +999,7 @@ costs_all |>
 
 ::: {.column width="48%"}
 
-#### ❌ or ✅?
-
-```{r echo=FALSE, out.width="100%", fig.width=5, fig.height=4}
+```{r echo=FALSE, out.width="90%", fig.width=4.5, fig.height=3.5}
 costs_all |>
   filter(sex == "total", canton %in% c("GE", "AI", "CH")) |>
   ggplot(aes(x = year, y = cost_pc, fill = canton)) +
@@ -1020,19 +1013,17 @@ costs_all |>
 :::
 
 ::: {.fragment}
-Lines show trends.
+**Use lines to show trends.**
 :::
 
 
-## Example: Area or position?
+## Example: Area or position, ❌ or ✅?
 
 ::: {.columns}
 
 ::: {.column width="48%"}
 
-#### ❌ or ✅?
-
-```{r echo=FALSE, out.width="100%", fig.width=5, fig.height=4}
+```{r echo=FALSE, out.width="90%", fig.width=4.5, fig.height=3.5}
 costs_all |>
   filter(canton != "CH", sex != "total", year == 2024) |>
   summarise(mean_cost = mean(cost_pc), .by = sex) |>
@@ -1046,14 +1037,13 @@ costs_all |>
 
 ::: {.column width="48%"}
 
-#### ❌ or ✅?
-
-```{r echo=FALSE, out.width="100%", fig.width=5, fig.height=4}
+```{r echo=FALSE, out.width="90%", fig.width=4.5, fig.height=3.5}
 costs_all |>
   filter(canton != "CH", sex != "total", year == 2024) |>
   ggplot(aes(x = sex, y = cost_pc)) +
   geom_jitter(width = 0.1, alpha = 0.5, color = "#4a8fd6") +
   stat_summary(fun = mean, geom = "point", size = 5, shape = 18) +
+  scale_y_continuous(limits = c(3000, 7000))+
   labs(x = NULL, y = "Costs per insured person (CHF), 2024") +
   theme_bw()
 ```
@@ -1061,8 +1051,8 @@ costs_all |>
 :::
 :::
 
-::: {.fragment style="font-size: 90%;"}
-*More contentious*... Means are still represented as bars with confidence intervals in many research papers. But it is not ideal: A mean is a position, not an area, and a bars hide the spread between cantons.
+::: {.fragment style="font-size: 85%;"}
+*More contentious*... Means are still represented as bars with confidence intervals in many research papers.<br>Not ideal: **A mean is a position**, not an area, and a bars hide the spread between cantons.
 :::
 
 
@@ -1095,6 +1085,9 @@ include_graphics("../../img/tufte.jpg")
 
 
 # Effective data visualization:<br>Lie Factor, or strive for graphical integrity
+
+
+## The Lie Factor
 
 :::: {.columns}
 
@@ -1142,11 +1135,11 @@ effect_size / (effect_data)
 ::: {.column width="50%"}
 <br>
 
-Lie Factor = $\frac{\text{Yang had 39.1\% of total ink}}{\text{Yang had 27.3\% of the votes shown}}$ = 1.43
+Lie Factor = $\frac{\text{Yang had 39.1% of total ink}}{\text{Yang had 27.3% of the votes shown}}$ = 1.43
 :::
 
 ::: {.column width="50%"}
-```{r, echo=FALSE, out.width = "100%", fig.align='center',  purl=FALSE}
+```{r, echo=FALSE, out.width = "90%", fig.align='center',  purl=FALSE}
 include_graphics("../../img/yangPoll.jpg")
 ```
 :::
@@ -1162,8 +1155,9 @@ include_graphics("../../img/yangPoll.jpg")
 <!-- In the graph: 25/(25+12+10.5+9+7.5) = 39.1%, or 43.2% larger -->
 ::::
 
-## Thou shalt not truncate the Y axis.
 
+
+## Thou shalt not truncate the Y axis.
 
 ::: {.columns}
 
@@ -1199,9 +1193,11 @@ include_graphics("https://i0.wp.com/nightingaledvs.com/wp-content/uploads/2021/0
 
 ::: {.column width="32%"}
 
-#### ❌
+::: {style="margin-bottom: -20px;"}
+❌
+:::
 
-```{r echo=FALSE, out.width="100%", fig.width=3.33, fig.height=3}
+```{r echo=FALSE, out.width="100%", fig.width=3.33, fig.height=2.75}
 costs |>
   ggplot(aes(x = year, y = cost_pc)) +
   geom_col(fill = "#4a8fd6", width = 0.6) +
@@ -1214,9 +1210,11 @@ costs |>
 
 ::: {.column width="32%"}
 
-#### (✅)
+::: {style="margin-bottom: -20px;"}
+(✅)
+:::
 
-```{r echo=FALSE, out.width="100%", fig.width=3.33, fig.height=3}
+```{r echo=FALSE, out.width="100%", fig.width=3.33, fig.height=2.75}
 costs |>
   ggplot(aes(x = year, y = cost_pc)) +
   geom_line(color = "#4a8fd6") +
@@ -1230,9 +1228,11 @@ costs |>
 
 ::: {.column width="32%"}
 
-#### ✅
+::: {style="margin-bottom: -20px;"}
+✅
+:::
 
-```{r echo=FALSE, out.width="100%", fig.width=3.33, fig.height=3}
+```{r echo=FALSE, out.width="100%", fig.width=3.33, fig.height=2.75}
 costs |>
   ggplot(aes(x = year, y = cost_pc)) +
   geom_col(fill = "#4a8fd6", width = 0.6) +
@@ -1244,9 +1244,12 @@ costs |>
 :::
 :::
 
-- Bars are read as **length**, so they must start at zero: here the 2024 bar looks \~13 times taller than 2010 (1694.- vs 133.-), but costs grew by 50%.
-- To zoom in, use points or lines, which are read as **positions**. The lie factor is not completely gone, but it is less problematic (Tufte's [Baseline principle](https://www.edwardtufte.com/notebook/baseline-for-amount-scale/ "*In general, in a time series, use a baseline that shows the data, not the zero point. […] don’t spend a lot of empty vertical space trying to reach down to the zero point at the cost of hiding what is going on in the data line itself.*")).
+::: {style="font-size: 85%;"}
 
+- Bars are read as **length**, so they must start at zero: here the 2024 bar looks \~13 times taller than 2010 (1694.- vs 133.-), but costs grew by 50%.
+- To zoom in, use points or lines, which are read as **positions**. The lie factor is not completely gone, but it is less problematic (Tufte's [Baseline principle](https://www.edwardtufte.com/notebook/baseline-for-amount-scale/ "In general, in a time series, use a baseline that shows the data, not the zero point. […] don’t spend a lot of empty vertical space trying to reach down to the zero point at the cost of hiding what is going on in the data line itself.")).
+
+:::
 
 
 
@@ -1401,12 +1404,22 @@ a + b + c
 (Source: My own experience, [The Issue with Pie Charts](https://www.data-to-viz.com/caveat/pie.html))
 :::
 
-##
-
-"A table is nearly always better than a dumb pie chart; the only worse design than a pie chart is several of them, for then the viewer is asked to compare quantities located in spatial disarray both within and between pies. ... Given their low data-density and failure to order numbers along a visual dimension, pie charts should never be used." — Edward R. Tufte, [*The Visual Display of Quantitative Information*](https://edwardtufte.com) (2nd ed., 2001, p. 178)
 
 
-## A famous example of pie-chart misuse {visibility="hidden"}
+
+## {.center}
+
+<br>
+
+::: {style="text-align: center; font-size: 1.1em; font-weight: bold; color: #02934a;"}
+"A table is nearly always better than a dumb pie chart; the only worse design than a pie chart is several of them, for then the viewer is asked to compare quantities located in spatial disarray both within and between pies. ... Given their low data-density and failure to order numbers along a visual dimension, pie charts should never be used."<br><br>[Edward R. Tufte, [*The Visual Display of Quantitative Information*](https://edwardtufte.com) (2nd ed., 2001, p. 178).]{style="font-size: 60%; font-weight: normal;"}
+:::
+
+
+
+
+
+## A famous example of pie-chart misuse 🔎
 
 ```{r, echo=FALSE, out.width = "70%", fig.align='center',  purl=FALSE, fig.caption = "[The Issue with Pie Charts](https://www.engadget.com/2008-01-15-live-from-macworld-2008-steve-jobs-keynote.html)"}
 include_graphics("../../img/apple_piechart.jpg")
@@ -1421,6 +1434,10 @@ Steve Jobs at Macworld 2008 keynote.
 
 https://rstudio-pubs-static.s3.amazonaws.com/531193_9c099a374b2445399a605f7b33a2b3fd.html
 -->
+
+
+
+
 
 ## Different types of colors for different types of data
 
@@ -1479,7 +1496,7 @@ grid.arrange(p2, p3, p4, p1, ncol = 2)
 
 
 
-# Effective data visualization:<br>Data-ink Ratio, or only what matters should be reported
+# Effective data visualization:<br>The data-ink ratio
 
 
 ## Only what matters should be reported
@@ -1530,7 +1547,7 @@ plot1 <- cyl_counts |>
     panel.grid.minor  = element_line(color = "gray60", linewidth = 0.4, linetype = "dashed"),
     legend.background = element_rect(color = "black"),
     legend.position   = "bottom",
-    plot.title        = element_text(face = "bold", size = 16),
+    plot.title        = element_text(face = "bold", size = 14),
     plot.subtitle     = element_text(size = 12, color = "gray20")
   )
 
@@ -1671,7 +1688,7 @@ two_by_two_matrix <- data.frame(candidate = c("Trump", "Harris"),
 ::: {.column width="50%"}
 
 #### (1) Graph
-```{r echo=FALSE, eval = TRUE, out.width = "90%", fig.width=5.5, fig.height=4.5, message=FALSE, warning=FALSE, fig.align='center'}
+```{r echo=FALSE, eval = TRUE, out.width = "90%", fig.width=7, fig.height=6, message=FALSE, warning=FALSE, fig.align='center'}
 ggplot(two_by_two_matrix, aes(x = candidate, y = votes)) +
   geom_col(fill = "skyblue", width = 0.6) +
   geom_text(aes(label = votes), vjust = -0.5, size = 6) +
@@ -1679,6 +1696,7 @@ ggplot(two_by_two_matrix, aes(x = candidate, y = votes)) +
        title = "Election results",
        x = "Candidate",
        y = "Votes") +
+  scale_y_continuous(limits = c(0, 55)) +
   theme_minimal(base_size = 16) +
   theme(panel.grid.minor = element_blank(),
         panel.grid.major.x = element_blank(),
@@ -1690,7 +1708,9 @@ ggplot(two_by_two_matrix, aes(x = candidate, y = votes)) +
 ::: {.column width="30%"}
 
 #### (2) Table
-```{r echo=FALSE, eval = TRUE, out.width = "70%", message=FALSE, warning=FALSE, fig.align='center'}
+
+<br>
+```{r echo=FALSE, eval = TRUE, out.width = "50%", message=FALSE, warning=FALSE, fig.align='center'}
 library(gtExtras)
 two_by_two_matrix |>
   gt() |>
@@ -1705,16 +1725,17 @@ two_by_two_matrix |>
     heading.padding = px(2),
     column_labels.padding = px(4),
     data_row.padding = px(4),
-    table.width = pct(80)
+    table.width = px(240)
   )
 ```
-<!-- Give people the data so they can exercise their full powers – don’t limit them. Give the control of the information to the viewer instead of the editor. -->
-<!-- Data-thin displays move viewers towards ignorance and passivity. -->
+
 
 :::
 
 ::: {.column width="20%"}
 #### (3) Text
+
+<br>
 
 **49.8% voted for Trump, 48.3% for Harris.**
 :::
@@ -1725,18 +1746,17 @@ two_by_two_matrix |>
 
 # Data visualization: from a graph to a story
 
+
 ## Data visualization: from a graph to a story
-
-
-#### Two pieces of advice I personally received:
-
-  1. If possible, **fit your whole story in one graph**.
-  2. Your audience should understand your graph **without the need of listening to you** or **reading your text.**
 
 <br>
 
-- Be simple and avoid unnecessary fanciness.
-- Apply the ***drunk grandma*** principle 👵 [meme in the making...]
+##### Three pieces of advice I personally received:
+
+  1. If possible, **fit your whole story in one graph**.
+  2. Your audience should understand your graph **without the need of listening to you** or **reading your text.**
+  3. Apply the ***drunk grandma*** principle 👵 [meme in the making...]
+
 
 
 
@@ -1827,12 +1847,13 @@ costs |>
 
 # Conclusion
 
-## Have fun with ggplot
+## Have fun with data viz
 
 :::: {.columns}
 
 ::: {.column width="50%"}
 
+- Data visualization is an art of story-telling, deception, and scientific exactitude 🤓.
 - Follow great dataviz leaders and influencers to learn how to master your craft: [data-to-viz (great!)](https://www.data-to-viz.com/#explore), [Yan Holtz](https://www.yan-holtz.com/), [Nicola Rennie](https://nrennie.rbind.io/), etc.
 - Check [Tidytuesday](https://github.com/rfordatascience/tidytuesday), a weekly community of practice.
 
@@ -2175,9 +2196,7 @@ ggplot(dataChallenge, aes(x = Fiscal_Year, y = Revenue, color = Location,
 
 
 
-## Conclusion
 
-Data visualization is an art of story-telling, deception, and scientific exactitude 🤓.
 
 
 
