@@ -463,7 +463,7 @@ pacman::p_load(
 ## Data: EQI-CATI Country Level 2010-2024
 
 ```{r}
-eqi <- read_csv("C:/Users/aurel/OneDrive/Documents/DataHandling/datahandling-lecture/materials/code_examples/qog_eqicati_long_24.csv") |>
+eqi <- read_csv("../code_examples/qog_eqicati_long_24.csv") |>
   select(cname, year, Ed_qual, Hel_qual, Law_qual, Helimpart1, Hel_ask)
 
 head(eqi)

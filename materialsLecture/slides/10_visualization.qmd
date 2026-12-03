@@ -1961,6 +1961,9 @@ ggplot(mtcars, aes(x = wt, y = mpg, color=factor(gear), size = cyl)) +
 
 # Self-study II:<br>A design problem
 
+
+## A design problem
+
 What is wrong with the graph below? Create your own version of the graph. If we have time, we will solve this example in class. If not, try to solve it on your own before you check the detailed solution below.
 
 
