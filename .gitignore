@@ -17,3 +17,7 @@ datahandlingform-*.json
 
 # knitr chunk cache (execute: cache: true)
 *_cache/
+
+# Private planning notes
+materialsLecture/slides/09_eda_idea.qmd
+materialsLecture/slides/html/09_eda_idea.html

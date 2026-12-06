@@ -30,6 +30,50 @@ Open the terminal, type
 and hit enter.
 
 
+## Previous editions
+
+`main` always holds the current edition. Each past edition is frozen as a Git tag named after the semester (`hs2026` = autumn semester 2026), with a matching GitHub Release.
+
+To look at the materials of a past edition:
+
+```bash
+git fetch --tags
+git switch --detach hs2026
+```
+
+Go back to the current materials with `git switch main`.
+
+
+## Archiving an edition (maintainer checklist)
+
+Do this once per year, after the exam and its grading, when `main` is final.
+
+1. **Make sure everything is committed and pushed.** Slides rendered to `materialsLecture/slides/html/`, scripts, exercises, `index.qmd`. Work branches merged into `main`.
+2. **Tag the edition:**
+   ```bash
+   git switch main
+   git pull
+   git tag -a hs2026 -m "Data Handling, autumn semester 2026, as taught"
+   git push origin hs2026
+   ```
+3. **Archive the website.** Run `quarto render`, zip the `_site/` folder (e.g. `site_hs2026.zip`).
+4. **Create a GitHub Release** from the tag (repo page > Releases > Draft a new release > choose `hs2026`) and attach `site_hs2026.zip`. Retake students can then download the website as it was.
+5. **Start the next edition on `main`** (update dates in `index.qmd`, `_quarto.yml` resources, slide YAML dates).
+
+**Fixing an old edition** (e.g. a slide error before a retake exam): branch from the tag, fix, then tag again with a suffix.
+
+```bash
+git switch -c fix-hs2026 hs2026
+# ...fix, commit...
+git tag -a hs2026.1 -m "HS 2026, corrected for retake"
+git push origin fix-hs2026 hs2026.1
+```
+
+Never move or delete an existing tag: it is the record of what was taught.
+
+**Earlier editions (2023–2025)** live in the previous repository `ASallin/datahandling-lecture2023` (branches `2024`, `2025`).
+
+
 # How to contribute
 
 - Open issues:

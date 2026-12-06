@@ -13,13 +13,13 @@ format:
     height: 720
     smaller: true
     embed-resources: true
-    self-contained: true
     slide-number: c
     theme: ../../style/hsgtheme_slides.scss
 highlight-style: dracula
 cache: false
 execute:
   echo: true
+  cache: true
 ---
 
 ```{r set-options, echo=FALSE, message=FALSE, warning=FALSE, cache=FALSE}
@@ -45,6 +45,140 @@ library(ggthemes)
 
 # Recap: Data Visualization and Text Data
 
+
+##
+
+#### Geiser David
+```{r echo=FALSE, warning=FALSE}
+library(readxl)
+costs <- read_excel("../../data/health_costs_canton.xlsx")
+
+costs_idx <- costs |>
+  filter(sex == "total") |>
+  arrange(canton, year) |>
+  group_by(canton) |>
+  mutate(index = cost_pc / cost_pc[year == 1997] * 100) |>
+  ungroup()
+
+ch_end <- filter(costs_idx, canton == "CH", year == max(year))
+
+ggplot(costs_idx, aes(x = year, y = index, group = canton)) +
+  geom_hline(yintercept = 100, linetype = "dashed", color = "grey50") +
+  geom_line(color = "grey80", linewidth = 0.4) +
+  geom_line(data = filter(costs_idx, canton == "CH"),
+            color = "firebrick", linewidth = 1.2) +
+  geom_text(data = ch_end, label = "Switzerland",
+            hjust = 0, nudge_x = 0.4,
+            color = "firebrick", fontface = "bold") +
+  scale_x_continuous(breaks = c(1997, seq(2000, 2024, by = 4)),
+                     expand = expansion(c(0, 0))) +
+  coord_cartesian(clip = "off") +
+  labs(
+    title = "Health costs grew 2.5-fold since 1997",
+    subtitle = "Costs per insured person, index 1997 = 100. Grey lines: cantons",
+    x = NULL, y = NULL,
+    caption = "Source: compulsory health insurance costs per insured person"
+  ) +
+  theme_minimal(base_size = 12) +
+  theme(
+    panel.grid.minor    = element_blank(),
+    panel.grid.major.x  = element_blank(),
+    plot.title.position = "plot",
+    plot.margin         = margin(t = 5, r = 80, b = 5, l = 5)
+  )
+
+```
+
+##
+
+#### Timotej
+
+```{r echo=FALSE, warning=FALSE}
+# keep totals, index per canton
+idx <- costs |>
+    filter(sex == "total") |>
+    arrange(canton, year) |>
+    group_by(canton) |>
+    mutate(index = cost_pc / cost_pc[year == 1997] * 100) |>
+    ungroup()
+
+# checks
+# idx |> filter(year == 1997) |> count(index)
+# nrow(idx)
+
+# ranking 2024
+# idx |>
+#     filter(year == 2024) |>
+#     arrange(-index) |>
+#     select(canton, cost_pc, index)
+
+# plot
+ggplot(idx, aes(x = year, y = index, group = canton)) +
+    geom_line(color = "grey75", linewidth = 0.4) +
+    geom_line(
+        data = filter(idx, canton == "CH"),
+        color = "firebrick",
+        linewidth = 1.2
+    ) +
+    geom_hline(yintercept = 100, linetype = "dashed") +
+    annotate(
+        "text",
+        x = 2024,
+        y = 265,
+        label = "Switzerland",
+        color = "firebrick",
+        hjust = 1
+    ) +
+    scale_x_continuous(breaks = seq(1997, 2024, by = 3)) +
+    labs(
+        title = "Health costs per insured grew roughly 2.6x since 1997",
+        subtitle = "Index of gross costs per insured person, 1997 = 100; grey = cantons",
+        x = NULL,
+        y = "Index (1997 = 100)",
+        caption = "Source: L9/L10 data, compulsory health insurance"
+    ) +
+    theme_minimal()
+```
+
+
+##
+```{r echo=FALSE, warning=FALSE}
+# my solution
+indexed <- costs |>
+    filter(sex == "total") |>
+    mutate(index = 100 * cost_pc / cost_pc[year == 1997], .by = canton)
+
+# indexed |>
+#     filter(year == 2024) |>
+#     arrange(desc(index)) |>
+#     select(canton, region, cost_pc, index) |>
+#     slice(c(1:3, (n() - 2):n())) # fastest and slowest growth
+
+indexed |>
+    ggplot(aes(year, index, group = canton)) +
+    geom_line(colour = "darkgreen", alpha = 0.2) +
+    geom_line(
+        data = filter(indexed, canton %in% c("CH")),
+        colour = "darkgreen",
+        linewidth = 1.4
+    ) +
+    geom_hline(yintercept = 100, color = "grey65", linetype = 2) +
+    annotate("text", x = 2023, y = 100, label = "1997 level = 100",
+             hjust = 1, vjust = 1.5, size = 3.5, colour = "grey45") +
+    scale_y_continuous(lim = c(0, 310)) +
+    labs(
+        x = NULL,
+        y = NULL,
+        title = "Health costs per insured person grew in every canton",
+        subtitle = "Grey: cantons; green: Switzerland"
+    ) +
+    theme_minimal() +
+    theme(
+        panel.grid.minor = element_blank(),
+        panel.grid.major.x = element_blank(),
+        plot.title.position = "plot"
+    )
+```
 
 ## Data visualization
 
