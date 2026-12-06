@@ -889,7 +889,7 @@ costs |>
 
 
 <!--
-Choices made by each solution (grammar-of-graphics layers), Claude's summary:
+What each solution chose, one row per layer of the grammar of graphics:
 
 | Choice                          | A.                              | S.                                  | M.                                        | Lecture                                   |
 |---------------------------------|---------------------------------|-------------------------------------|-------------------------------------------|-------------------------------------------|
@@ -905,13 +905,13 @@ Choices made by each solution (grammar-of-graphics layers), Claude's summary:
 | Extras                          | title + source                  | left axis text coloured like bars   | source in caption                         | coloured axis text, red years             |
 | Language                        | German                          | English                             | German labels, English caption            | German                                    |
 
-What each one teaches:
-- A.: found the legend trick (aes()) on their own; labelling the most recent years is a defensible choice.
-- S.: kept all years, so the long-run trend is visible; colouring the left axis like the bars links axis and series without a legend.
-- M.: wrote their own growth-rate function instead of lag(): more work, but shows they understood what a growth rate is. The "every 4th year" rule is reproducible but can miss the interesting years (it skips the 2021 rebound).
-- Lecture: years chosen by story (2012 peak, COVID dip and rebound, latest year), the editorial choice the original MOKKE chart also makes.
+What I take from each:
+- A.: found the legend trick with aes() alone. Labelling the last four years is defensible.
+- S.: kept all years, so we see the long-run trend. Left axis coloured like the bars: no legend needed.
+- M.: wrote their own growth function instead of lag(). More work, but shows they get what a growth rate is. Labelling every 4th year is reproducible but misses the interesting years (no 2021 rebound).
+- Me: years chosen for the story (2012 peak, COVID dip and rebound, last year), like the original MOKKE chart.
 
-Common thread: same data for everyone, and every row above is a decision the code forced them to make. The most arbitrary ones are "0% sits at" and "CHF per pp", which leads straight into the comparison above.
+Point to make: same data for all, and every row is a decision the code forced on them. Most arbitrary: where 0% sits and how many CHF per pp. -> leads to the comparison graph.
 -->
 
 
@@ -1109,12 +1109,14 @@ include_graphics("../../img/doctors_tufte.jpg")
 ```
 :::
 
-<!-- # Lie factor of about 1.8 -->
-<!-- From 1964 to 1990, 56% reduction in the share of family doctors (from 27% to 12%). The number on the far left (27%) is a little over double the number on the far right (12%), so the picture of doctor on the left is about twice as tall as the doctor on the right. The height of the doctor goes from around 8cm to 4cm on my screen (ratio 2).
-The problem is that these doctors have width in addition to height and that the size of each doctor is proportional to both its width and its height. If the width shrinks by the same factor as the height, the area ratio is 2 x 2 = 4. So the size of the doctor on the left is about four times the size of the doctor on the right.
-The data increases by 2.25 from right to left. The picture increases by 4 (area). Lie factor = 4 / 2.25 = about 1.8.
-Height alone (ratio 2 vs 2.25) would be roughly honest; the distortion comes from the area.
-Caveat: with Tufte's formula on percentage changes, the result depends on the direction (decrease: 75% / 56% = 1.35; increase: 300% / 125% = 2.4). Tufte reports 2.8 from his own measurements of the original. -->
+<!--
+Lie factor ≈ 1.8.
+Share of family doctors: 27% (1964) -> 12% (1990), i.e. -56%. Data ratio: 27/12 = 2.25.
+On my screen, the doctor goes from about 8cm to 4cm high (ratio 2). Fine if we only look at height.
+But the drawing also gets narrower: area ratio 2 x 2 = 4.
+Lie factor = 4 / 2.25 ≈ 1.8. The lie is in the area, not the height.
+Careful: with Tufte's formula on % changes, the result depends on the direction (decrease: 75% / 56% = 1.35; increase: 300% / 125% = 2.4). Tufte gets 2.8 measuring the original.
+-->
 
 
 ```{r, echo=FALSE, eval = FALSE}
@@ -1309,20 +1311,15 @@ grid.arrange(pie_chart, pie_chart2, ncol = 2)
 - OK: part-to-whole, large differences
 :::
 <!--
- 1. Comparing slices is less accurate than comparing bars.
-  Cleveland & McGill (1984, JASA, "Graphical Perception") ranked how accurately people read different visual encodings: position on a common scale best, then length, then angle, then area. Pies rely on angle and area, bars on position and length. Heer & Bostock (2010) replicated this ranking with crowdsourced experiments. In practice:
-  - Similar slices (like your 18 vs 20 vs 21) are almost impossible to rank in a pie, but easy in bars.
-  - Comparisons across several pies (your three-pie slide) are even harder: the slices sit at different angles and positions in each pie.
+Why pies are bad, if students ask:
+1. Angles and areas are harder to read than bars. Cleveland & McGill (1984, JASA, "Graphical Perception"): position on a common scale > length > angle > area. Pies use angle and area, bars position and length. Replicated by Heer & Bostock (2010) with crowdsourcing.
+   -> 18 vs 20 vs 21: impossible to rank in a pie, easy in bars. Across three pies, even worse (slices at different angles and positions).
+2. Small shares look too big, large shares too small (Kosara et al.). Skau & Kosara (2016): people read arc length and area, not the angle.
+3. More than ~5 slices: labels collide, colours too close, small slices disappear. A design limit, not a study, but nobody disputes it.
 
-  2. Small values look too big, large values too small.
-  Kosara and colleagues found systematic bias in reading pie slices: small shares are overestimated and large ones underestimated. Skau & Kosara (2016) also found that people read pies mainly by arc length and area, not by angle, as long assumed.
-
-  3. Many slices don't work.
-  With more than about 5 slices, labels collide, colours become hard to tell apart, and small slices disappear. That's a design limit rather than an experimental finding, but it's uncontroversial.
-
-  What pies do reasonably well:
-  - A single part-to-whole message ("about a quarter", "more than half"). Simkin & Hastie (1987) and Spence & Lewandowsky (1991) found pies about as good as bars for judging a share of the whole. Readers use the 25% / 50% / 75% landmarks.
-  - Two or three slices with clearly different sizes, like your 85/15 pie.
+When pies are OK:
+- One part-to-whole message ("about a quarter", "more than half"). Simkin & Hastie (1987), Spence & Lewandowsky (1991): as good as bars for this; people use the 25 / 50 / 75% landmarks.
+- Two or three clearly different slices, like the 85/15 pie.
 
 -->
 
@@ -1428,11 +1425,12 @@ include_graphics("../../img/apple_piechart.jpg")
 Steve Jobs at Macworld 2008 keynote.
 
 <!--
-- 3D effect of the pie chart misleads the audience thinks that the iPhone is the 2nd place in the market share. The chart is tilted, which looks the bottom part of the chart is closer to the screen than the top, and it makes the proportion of the green seem to be bigger than the purple.
-- There are no labels of each category on the pie chart, only includes numbers. Audiences need to figure out each proportion stands for what products by looking at the legend. And also the pie chart itself could not show clearly comparison between each category. One reason is that the chart is the 3D version (mentioned above), and another reason is that the audience needs to compare the percentage by comparing the angles of each category. Since the graph wants to present that the iPhone is the 3rd place of the market share (19.5%) and the figure of the 2nd place is 21.2%, the angles are no much differences between these two numbers. Pie charts could be used to present a huge difference while it is not suitable for this case.
-- Neither layout or colour scales in the pie chart shows the ordinal of market shares by different brands. The segment of the pie charts is not layout ascending/descending, and there are no colour scales in the pie charts to show the trending, even the legend is not sorted.
+What is wrong:
+- 3D and tilted: the front makes the green slice look bigger than the purple one. The iPhone (19.5%) looks second, but it is third (2nd: 21.2%).
+- No labels on the slices, only numbers: back and forth to the legend. And 19.5% vs 21.2% is too close to see as an angle anyway.
+- Slices and legend are not sorted, so the ranking is invisible.
 
-https://rstudio-pubs-static.s3.amazonaws.com/531193_9c099a374b2445399a605f7b33a2b3fd.html
+Source: https://rstudio-pubs-static.s3.amazonaws.com/531193_9c099a374b2445399a605f7b33a2b3fd.html
 -->
 
 

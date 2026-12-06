@@ -448,14 +448,13 @@ David  Debbie  Dianne    12  female
   - Store geospatial data in Geographic Information Systems (GIS)
 
 
-<!-- What is XML? Good intro in https://www.sitepoint.com/really-good-introduction-xml/#h-what-is-xml
-The essence of XML is in its name: Extensible Markup Language.
-
-Extensible: XML is extensible. It lets you define your own tags, the order in which they occur, and how they should be processed or displayed. Another way to think about extensibility is to consider that XML allows all of us to extend our notion of what a document is: it can be a file that lives on a file server, or it can be a transient piece of data that flows between two computer systems (as in the case of Web Services).
-
-Markup: The most recognizable feature of XML is its tags, or elements (to be more accurate). In fact, the elements you’ll create in XML will be very similar to the elements you’ve already been creating in your HTML documents. However, XML allows you to define your own set of tags.
-
-Language: XML is a language that’s very similar to HTML. It’s much more flexible than HTML because it allows you to create your own custom tags. However, it’s important to realize that XML is not just a language. XML is a meta-language: a language that allows us to create or define other languages. For example, with XML we can create other languages, such as RSS, MathML (a mathematical markup language), and even tools like XSLT. More on this later.-->
+<!--
+What is XML? Good intro: https://www.sitepoint.com/really-good-introduction-xml/#h-what-is-xml
+The name says it all: Extensible Markup Language.
+- Extensible: you define your own tags, their order, and how they are processed. A "document" can be a file on a server or data flowing between two systems (web services).
+- Markup: tags (elements), very similar to HTML, but you make up your own.
+- Language: close to HTML but more flexible. Actually a meta-language, used to define other languages (RSS, MathML, XSLT).
+-->
 
 
 ## Meteo data in XML format
@@ -573,10 +572,9 @@ Originally, XML element values were limited to a single type: strings. It is how
 :::
 
 <!--
-check with claude:
-
-jSON: almost every web API (World Bank, Open Data Swiss, social media, OpenAI/LLM APIs), configuration files, MongoDB.
-XML: official statistics in SDMX format (ECB, BIS, OECD, Eurostat, partly the SNB), RSS feeds, legal and government documents, and inside office files (.xlsx and .docx are zipped XML). HTML is a close relative.
+Where students meet these formats:
+JSON: almost every web API (World Bank, Open Data Swiss, social media, OpenAI/LLM APIs), config files, MongoDB.
+XML: official statistics in SDMX (ECB, BIS, OECD, Eurostat, partly SNB), RSS feeds, legal and government documents, and inside Office files (.xlsx and .docx are zipped XML). HTML is a close relative.
 
 -->
 

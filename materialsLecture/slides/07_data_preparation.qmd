@@ -471,11 +471,13 @@ include_graphics("../../img/data_science_pipeline.png")
 
 
 
-<!-- Tidying Data: This step focuses on structuring data to be analysis-ready, often using principles from tidy data. -->
-<!-- Reshaping: Converting data formats (wide-to-long or long-to-wide) to fit specific analytical needs. -->
-<!-- Row Binding/Stacking: Combining datasets by stacking rows, often when data comes in separate parts. -->
-<!-- Joining: Merging datasets by columns, combining information based on a shared key. -->
-<!-- Data Cleaning: This step usually involves handling missing values, correcting errors, and standardizing formats, ensuring the data is accurate and reliable before moving to other steps. -->
+<!--
+- Tidying: get the structure analysis-ready (tidy data principles).
+- Reshaping: wide -> long or long -> wide, depending on what the analysis needs.
+- Row binding / stacking: data comes in separate parts -> stack the rows.
+- Joining: merge by columns, via a shared key.
+- Cleaning: missings, errors, formats. Data must be right before anything else.
+-->
 
 
 

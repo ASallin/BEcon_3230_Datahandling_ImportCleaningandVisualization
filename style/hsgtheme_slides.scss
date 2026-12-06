@@ -91,6 +91,12 @@ code {
     padding: 20px;
 }
 
+// brighter code comments: dracula's default comment colour (#6272A4) has
+// about 2:1 contrast on $code-block-bg; #b4bdd8 has about 5:1
+.reveal code span.co {
+    color: #b4bdd8;
+}
+
 // add footnote-style
 .footnote-pin {
   position: absolute;

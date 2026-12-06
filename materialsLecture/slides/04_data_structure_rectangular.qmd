@@ -566,7 +566,6 @@ Right column = bytes shown as text; every non-printable byte is shown as "."
 
 # Importing Rectangular Data from Text-Files
 
-<!-- ===== NEW PROPOSAL (4 slides, stock_prices.csv). Old slides follow below, unchanged. ===== -->
 
 ## From text to table
 
