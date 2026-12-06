@@ -43,6 +43,7 @@ library(ggthemes)
 7. Q&A
 
 
+
 # Recap: Data Visualization and Text Data
 
 
@@ -138,6 +139,93 @@ ggplot(idx, aes(x = year, y = index, group = canton)) +
         caption = "Source: L9/L10 data, compulsory health insurance"
     ) +
     theme_minimal()
+```
+
+## Andrei Fecioru
+
+```{r echo=FALSE, warning=FALSE}
+# 1) + 2) Index 1997 = 100 for each canton (CH is in the data as canton == "CH")
+index <- costs |>
+  filter(sex == "total") |>
+  arrange(canton, year) |>
+  group_by(canton) |>
+  mutate(index = cost_pc / cost_pc[year == 1997] * 100) |>
+  ungroup()
+
+# check: every canton must be exactly 100 in 1997
+# index |> filter(year == 1997) |> distinct(index)
+
+# Ranking in 2024 (who grew fastest / slowest?)
+# index |> filter(year == 2024) |> arrange(desc(index)) |> select(canton, region, index)
+
+# Highlight: Switzerland + fastest (AI) + slowest (GE); all other cantons in grey
+highlight <- c("CH", "AI", "GE")
+
+index_plot <- index |>
+  mutate(group = if_else(canton %in% highlight, canton, "Other cantons"))
+
+labels_2024 <- index_plot |>
+  filter(year == 2024, canton %in% highlight)
+
+# 3) Plot
+index_plot |>
+  ggplot(aes(x = year, y = index, group = canton)) +
+  geom_line(data = filter(index_plot, group == "Other cantons"),
+            color = "grey80", linewidth = 0.5) +
+  geom_line(data = filter(index_plot, group != "Other cantons"),
+            aes(color = group), linewidth = 1.2) +
+  geom_hline(yintercept = 100, linetype = "dashed", color = "grey50") +
+  geom_text(data = labels_2024,
+            aes(label = paste0(canton, ": ", round(index)), color = group),
+            hjust = -0.1, size = 3.5, show.legend = FALSE) +
+  scale_color_manual(values = c("CH" = "black", "AI" = "firebrick", "GE" = "dodgerblue3")) +
+  scale_x_continuous(breaks = seq(2000, 2025, by = 5)) +
+  coord_cartesian(xlim = c(1997, 2027)) +
+  labs(
+    x = NULL,
+    y = "Index (1997 = 100)",
+    title = "Healthcare costs grew fastest where they used to be lowest",
+    subtitle = "Costs per insured person, 1997 = 100. Switzerland: x2.5; Appenzell I.Rh.: x3.0; Geneva: x2.0",
+    color = NULL,
+    caption = "Source: FOPH, MOKKE data (gross benefits, compulsory health insurance)"
+  ) +
+  theme_classic() +
+  theme(
+    legend.position = "none",
+    axis.text = element_text(size = 12)
+  )
+
+# Story: all cantons more than doubled their costs since 1997 (CH: index 249).
+# Growth was fastest in low-cost, rural German-speaking cantons (AI 302, NW 300, AR 293)
+# and slowest in the high-cost French-speaking and city cantons (GE 197, FR 210, VD 213, BS 217).
+# -> Cantons are converging: the cheap ones are catching up, the gap in levels is shrinking.
+```
+
+## Sabrina rietiker
+
+```{r echo=FALSE, warning=FALSE}
+
+tot <- costs |>
+  filter(sex == "total")
+
+idx <- tot |>
+  group_by(canton) |>
+  arrange(year) |>
+  mutate(index = cost_pc / cost_pc[year == 1997] * 100) |>
+  ungroup()
+
+ggplot() +
+  geom_line(data = filter(idx, canton != "CH"),
+            aes(x = year, y = index, group = canton),
+            colour = "grey70") +
+  geom_line(data = filter(idx, canton == "CH"),
+            aes(x = year, y = index),
+            colour = "red", linewidth = 1.3) +
+  geom_hline(yintercept = 100, linetype = "dashed") +
+  labs(x = "Year", y = "Health costs per capita (1997 = 100)",
+       title = "Health cost growth by canton",
+       caption = "Red: Switzerland. Grey: cantons.") +
+  theme_minimal()
 ```
 
 
