@@ -1,0 +1,280 @@
+---
+title: 'Data Handling: Import, Cleaning and Visualisation'
+subtitle: 'Solutions to Exercise/Workshop 6: Visualisation'
+author:
+  - "Dr. Aurélien Sallin (Lecturer)"
+  - "Andrea Burro (Tutor)"
+date: "2026-12-10"
+date-format: "D MMMM YYYY"
+format:
+  html:
+    theme: ../../../style/hsgtheme_exercises.scss
+    embed-resources: true
+    self-contained: true
+    self-contained-math: true
+    toc: true
+    toc-depth: 2
+  pdf:
+    toc: true
+    toc-depth: 2
+    geometry: margin=2.2cm
+    fontsize: 10pt
+    code-overflow: wrap
+highlight-style: dracula
+---
+
+```{r}
+#| label: setup
+#| include: false
+options(width = 100)
+library(knitr)
+# Run the chunks from the folder that contains data/, so that paths written as
+# "data/..." work both in this repository and in a student's own project folder.
+knitr::opts_knit$set(root.dir = if (dir.exists("data")) "." else "..")
+```
+
+The questions are repeated here in *italics*, so that this document can be read on its own.
+
+```{r message=FALSE}
+library(nycflights13)
+library(tidyverse)
+library(knitr)
+```
+
+# Exercise 1: a table of summary statistics
+
+1. *Look at the dimensions, the data types and the first observations.*
+
+```{r}
+dim(flights)
+head(flights, 3)
+```
+
+   336,776 flights and 19 variables. `str(flights)` lists the type of each.
+
+2. *Keep the flights to Boston. How many are there, and how many have no value for
+   `air_time`?*
+
+```{r}
+boston <- filter(flights, dest == "BOS")
+nrow(boston)
+sum(is.na(boston$air_time))
+```
+
+   15,508 flights, of which 486 have no air time. This is why the summary functions need
+   `na.rm = TRUE`.
+
+3. *Reproduce the table.*
+
+```{r}
+boston_summary <- boston |>
+  group_by(month) |>
+  summarise(
+    mean = mean(air_time, na.rm = TRUE),
+    median = median(air_time, na.rm = TRUE),
+    sd = sd(air_time, na.rm = TRUE),
+    min = min(air_time, na.rm = TRUE),
+    max = max(air_time, na.rm = TRUE)
+  ) |>
+  mutate(month = month.name[month])
+
+kable(boston_summary, digits = 2,
+      col.names = c("Month", "Mean", "Median", "Std. deviation", "Min.", "Max."),
+      caption = "Air time (in minutes) of flights from NYC to Boston, 2013")
+```
+
+   `month.name[month]` picks the English name for each month number, whatever the language
+   of your computer. We round only in `kable()`, so the object keeps the full precision.
+
+4. *What do the mean, the median and the maximum tell you about the distribution?*
+
+   Mean and median are close, around 38 to 39 minutes, with the mean slightly above in most
+   months. The maximum reaches 112 minutes in June, far from the centre. Most flights take
+   about the same time, and a few take much longer: the distribution has a long right tail.
+
+# Exercise 2: a scatter plot with facets
+
+1. *Reproduce the figure.*
+
+```{r}
+#| message: false
+#| fig-width: 8
+#| fig-height: 4.5
+delays <- flights |>
+  filter(month %in% c(6, 12), dest %in% c("BOS", "ORD", "LAX")) |>
+  drop_na(dep_delay, arr_delay) |>
+  mutate(month = factor(month.name[month], levels = month.name))
+
+ggplot(delays, aes(x = dep_delay, y = arr_delay)) +
+  geom_point(aes(colour = dest)) +
+  geom_smooth(colour = "black") +
+  facet_wrap(~month) +
+  labs(x = "Departure delay (minutes)", y = "Arrival delay (minutes)",
+       colour = "Destination") +
+  theme_minimal() +
+  theme(legend.position = "top")
+```
+
+   Use `%in%` to keep several values. The factor puts June before December; as text, the
+   panels would be in alphabetical order.
+
+2. *What happens if you move `colour = dest` to the `aes()` in `ggplot()`?*
+
+   An aesthetic mapped in `ggplot()` is inherited by all layers, so `geom_smooth()` would
+   group by destination and draw one line for each. In our code `colour = "black"` in
+   `geom_smooth()` sets a fixed value, which replaces the inherited mapping: there is still
+   one black line per panel. Remove it to see one line per destination.
+
+3. *Name two ways to make overlapping points visible, and try one.*
+
+   Transparency (`alpha`) or two-dimensional bins (`geom_bin2d()`).
+
+```{r}
+#| fig-width: 8
+#| fig-height: 4
+ggplot(delays, aes(x = dep_delay, y = arr_delay)) +
+  geom_point(alpha = 0.1) +
+  facet_wrap(~month) +
+  theme_minimal()
+```
+
+   Now we see that most flights are concentrated around small delays.
+
+# Exercise 3: COVID cases over time
+
+```{r}
+url_confirmed <- paste0(
+  "https://raw.githubusercontent.com/CSSEGISandData/COVID-19/master/",
+  "csse_covid_19_data/csse_covid_19_time_series/",
+  "time_series_covid19_confirmed_global.csv"
+)
+confirmed_raw <- read.csv(url_confirmed)
+```
+
+1. *Is the data tidy? Are the numbers new cases per day, or totals since the start?*
+
+```{r}
+dim(confirmed_raw)
+confirmed_raw[1:3, 1:7]
+```
+
+   Not tidy: one row is a country or province, and every date has its own column, so the
+   variable "date" is spread over the column names. The numbers are totals since the start:
+   along a row they accumulate. We therefore must not apply `cumsum()` to them.
+
+2. and 3. *Reshape the data, turn the column names into dates, and sum per country and date.*
+
+```{r}
+confirmed <- confirmed_raw |>
+  pivot_longer(-c(Province.State, Country.Region, Lat, Long),
+               names_to = "date", values_to = "confirmed") |>
+  mutate(date = as.Date(date, format = "X%m.%d.%y")) |>
+  group_by(Country.Region, date) |>
+  summarise(confirmed = sum(confirmed), .groups = "drop")
+
+range(confirmed$date)
+```
+
+   The format string contains the `X` that `read.csv()` added. The data runs from 22 January
+   2020 to 9 March 2023.
+
+4. *Reproduce the figure.*
+
+```{r}
+#| fig-width: 8
+#| fig-height: 4.5
+countries <- c("China", "France", "Germany", "Italy",
+               "Switzerland", "United Kingdom", "US")
+
+first_day <- min(confirmed$date)
+
+selected <- confirmed |>
+  filter(Country.Region %in% countries, confirmed > 0) |>
+  mutate(day = as.numeric(date - first_day) + 1)
+
+ggplot(selected, aes(x = day, y = confirmed, colour = Country.Region)) +
+  geom_line(linewidth = 1) +
+  scale_y_log10() +
+  labs(title = "Cumulative confirmed COVID-19 cases", x = "Days",
+       y = "Confirmed cases (log scale)", colour = "Country") +
+  theme_classic()
+```
+
+   We drop the days with zero cases, because the logarithm of zero is not defined. Note
+   `%in%` again: `Country.Region == countries` compares element by element, recycling the
+   vector, and silently keeps only some of the rows.
+
+5. *Why is a log scale useful, and what does a straight line mean?*
+
+   The countries differ by orders of magnitude, and a log scale shows all of them in one
+   figure. A straight line means a constant growth *rate*, that is exponential growth. A line
+   that flattens means that the total grows more slowly in relative terms.
+
+# Additional exercises for training
+
+## Exercise 4: corruption and human development
+
+1. *Import the data. Which variables correspond to the axes and the colours?*
+
+```{r}
+economist <- read_csv("data/EconomistData.csv", show_col_types = FALSE)
+head(economist, 3)
+```
+
+   `CPI`, the Corruption Perceptions Index, is on the horizontal axis, `HDI`, the Human
+   Development Index, on the vertical axis, and `Region` gives the colour.
+
+2. *Rebuild the figure.*
+
+```{r}
+#| warning: false
+#| fig-width: 9
+#| fig-height: 6
+regions <- c("EU W. Europe" = "OECD", "Americas" = "Americas",
+             "Asia Pacific" = "Asia & Oceania",
+             "East EU Cemt Asia" = "Central & Eastern Europe",
+             "MENA" = "Middle East & north Africa",
+             "SSA" = "Sub-Saharan Africa")
+
+economist <- economist |>
+  mutate(Region = factor(regions[Region], levels = regions))
+
+labelled <- c("Congo", "Afghanistan", "Sudan", "Myanmar", "Iraq", "Venezuela",
+              "Russia", "Argentina", "Greece", "Italy", "Brazil", "China",
+              "India", "South Africa", "Rwanda", "Bhutan", "Cape Verde",
+              "Botswana", "Spain", "France", "United States", "Germany", "Britain",
+              "Japan", "Barbados", "Norway", "New Zealand", "Singapore")
+
+ggplot(economist, aes(x = CPI, y = HDI)) +
+  geom_smooth(aes(linetype = "Log fit"), method = "lm", formula = y ~ log(x),
+              se = FALSE, colour = "red") +
+  geom_point(aes(colour = Region), shape = 1, size = 3, stroke = 1.2) +
+  geom_text(data = filter(economist, Country %in% labelled),
+            aes(label = Country), size = 3, vjust = -0.9, check_overlap = TRUE) +
+  scale_colour_manual(values = c("#003f5c", "#1099d6", "#7fcdee",
+                                 "#00847e", "#ef5b42", "#7a2e10")) +
+  scale_x_continuous(breaks = 1:10, limits = c(1, 10)) +
+  scale_y_continuous(breaks = seq(0.2, 1, 0.1), limits = c(0.2, 1)) +
+  labs(title = "Corruption and human development",
+       x = "Corruption Perceptions Index, 2011 (10 = least corrupt)",
+       y = "Human Development Index, 2011 (1 = best)",
+       colour = NULL, linetype = NULL,
+       caption = "Sources: Transparency International; UN Human Development Report") +
+  theme_minimal() +
+  theme(legend.position = "top",
+        panel.grid.minor = element_blank(),
+        panel.grid.major.x = element_blank(),
+        plot.title = element_text(face = "bold"))
+```
+
+   The region called `EU W. Europe` in the data appears as OECD in the original, so our
+   grouping is not exactly the same as the published one. Names that are spelled differently
+   in the data than in `labelled` are not drawn, and `check_overlap = TRUE` drops labels that
+   would collide. The package `ggrepel` places labels without dropping them.
+
+3. *Which choices help the reader, and which one would you change?*
+
+   Helpful: the labels for selected countries only, the hollow points, which stay readable
+   when they overlap, and the trend line, which shows the overall relation. Worth changing:
+   several blue tones are hard to tell apart. Note also that the line describes an
+   association, not an effect of corruption on development.

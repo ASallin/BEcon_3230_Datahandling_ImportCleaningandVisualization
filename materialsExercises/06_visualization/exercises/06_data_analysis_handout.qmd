@@ -1,13 +1,25 @@
 ---
 title: 'Data Handling: Import, Cleaning and Visualisation'
 subtitle: 'Exercise/Workshop 6: Visualisation'
-author: "Aurélien Sallin (lecturer) and Andrea Burro (class tutor)"
+author:
+  - "Dr. Aurélien Sallin (Lecturer)"
+  - "Andrea Burro (Tutor)"
+date: "2026-12-10"
+date-format: "D MMMM YYYY"
 format:
   html:
-    theme: ../../../style/hsgtheme.scss
+    theme: ../../../style/hsgtheme_exercises.scss
     embed-resources: true
     self-contained: true
     self-contained-math: true
+    toc: true
+    toc-depth: 2
+  pdf:
+    toc: true
+    toc-depth: 2
+    geometry: margin=2.2cm
+    fontsize: 10pt
+    code-overflow: wrap
 highlight-style: dracula
 ---
 
@@ -16,188 +28,176 @@ highlight-style: dracula
 #| include: false
 options(width = 100)
 library(knitr)
-library(bookdown)
-```
-
-# Exercises
-
-## Exercise A: Summary Stats and Data Display
-
-Install and load the R package `nycflights13` and load `tidyverse`.
-
-```{r message=FALSE, warning=FALSE}
 library(nycflights13)
 library(tidyverse)
-library(haven)
 ```
 
-Loading the `nycflights13`-package automatically imports a large `data.frame`/`tibble` called `flights`. Have a look at the dimensions, data types, variables, and first few observations. Also use `str()` to get a summary overview over the structure of the dataset.
+**All course material:**
+<https://github.com/ASallin/BEcon_3230_Datahandling_ImportCleaningandVisualization>
+
+# Before we start
+
+In these exercises we turn data into tables and figures. In each one you see the result first,
+and your task is to reproduce it.
+
+Write your code in an R script saved in `2026_Data_Handling/exercises/code`, for example
+`exercise_06.R`. Open your RStudio project first, so that every path starting with `data/`
+works. Type the code rather than copying it, and read every error message. If something does
+not work, raise your hand.
+
+| Exercise | What we do |
+|------|------------------------------------------------|
+| 1 | A table of summary statistics |
+| 2 | A scatter plot with facets in `ggplot2` |
+| 3 | COVID cases over time on a log scale |
+| Training | Rebuilding a figure from The Economist |
+
+**The data.** Exercises 1 and 2 use `flights` from the package `nycflights13`, which you may
+have to install first. Exercise 3 reads data from the web. For the training exercise,
+download `EconomistData.csv` from the course repository, folder
+`materialsExercises/06_visualization/data`, and save it in your own `data` folder.
+
+```{r eval=FALSE, purl=FALSE}
+# install.packages("nycflights13")
+library(nycflights13)
+library(tidyverse)
+```
+
+# Exercise 1: a table of summary statistics
+
+`flights` contains all flights that departed from New York City in 2013, as recorded by the US
+Bureau of Transportation Statistics. See `?flights` for the variables.
+
+1. Look at the dimensions, the data types and the first observations with `dim()`, `str()` and
+   `head()`.
+
+2. Keep the flights to Boston (`dest == "BOS"`). How many are there, and how many have no
+   value for `air_time`?
+
+3. Reproduce the table below.
 
 ```{r}
-flights
-str(flights)
+#| echo: false
+flights |>
+  filter(dest == "BOS") |>
+  group_by(month) |>
+  summarise(across(air_time, list(mean = ~ mean(.x, na.rm = TRUE),
+                                  median = ~ median(.x, na.rm = TRUE),
+                                  sd = ~ sd(.x, na.rm = TRUE),
+                                  min = ~ min(.x, na.rm = TRUE),
+                                  max = ~ max(.x, na.rm = TRUE)))) |>
+  mutate(month = month.name[month]) |>
+  kable(digits = 2,
+        col.names = c("Month", "Mean", "Median", "Std. deviation", "Min.", "Max."),
+        caption = "Air time (in minutes) of flights from NYC to Boston, 2013")
 ```
 
-The dataset is on flights departing from New York City in 2013 (original data provided by the US Bureau of Transportation Statistics). You can have a closer look at what the variables describe by looking at the provided documentation: `?flights`.
+   Hints: `group_by()` and `summarise()` do the computation, `month.name` is a vector with the
+   names of the months, and `kable()` from `knitr` formats the table.
 
-The following table summarises and nicely displays one of the key variables in the dataset. Use your data preparation, data analysis, and data display skills to reproduce the table (output in either HTML, LaTeX/PDF, or Word format).
+4. Compare the mean and the median, then look at the maximum. What do the numbers tell you
+   about the distribution of air time?
 
-```{r echo=FALSE, purl=FALSE, message=FALSE, warning=FALSE}
-# for date formats
-loc <- Sys.setlocale(locale = "en_US.utf8")
-```
+# Exercise 2: a scatter plot with facets
 
+1. Reproduce the figure below with `ggplot()`. It compares departure and arrival delays in June
+   and December for the destinations Boston (BOS), Chicago (ORD) and Los Angeles (LAX).
 
-```{r echo=FALSE, message=FALSE}
-# filter data: only flight from Boston and to Boston
-boston_flights <- filter(flights, dest == "BOS")
-
-# summarize data
-bf_by_months <- group_by(boston_flights, month)
-bf_sum <- summarise(bf_by_months,
-  mean_air_time = mean(air_time, na.rm = TRUE),
-  median_air_time = median(air_time, na.rm = TRUE),
-  sd_air_time = sd(air_time, na.rm = TRUE),
-  min_air_time = min(air_time, na.rm = TRUE),
-  max_air_time = max(air_time, na.rm = TRUE)
-)
-
-# format data
-bf_sum[, 2:ncol(bf_sum)] <- round(bf_sum[, 2:ncol(bf_sum)], digits = 2)
-
-# improve data display
-# show month names
-library(lubridate)
-bf_sum$month <- months(parse_date_time(bf_sum$month, "m"))
-# Improve column headers
-names(bf_sum) <- c("Month", "Mean", "Median", "Std. Deviation", "Min. Value", "Max. Value")
-```
-
-
-```{r echo=FALSE}
-kable(bf_sum, row.names = FALSE, digits = 2, caption = "Summary Statistics: Air time (in minutes) for flights between NYC and BOS (2013)")
-```
-
-Hint: The `lubridate` package might be helpful to parse the month column. The function `months()` (base package) extracts the months from `Date` variables.
-
-
-\newpage
-## Exercise B: R Graphics with `ggplot2`
-
-Again working with the `flights` dataset, reproduce the following figure with `ggplot()`. Hint: Some preparations are needed (filtering, formatting, and removal of missing values). Note that the figure only compares flights in December with flights in June for the destinations "BOS", "ORD", and "LAX".
-
-```{r echo=FALSE, message=FALSE }
-# select subset
-plotdata <- select(flights, month, Destination = dest, arr_delay, dep_delay)
-plotdata <- na.omit(filter(plotdata, month == 6 | month == 12, Destination %in% c("BOS", "ORD", "LAX")))
-
-# format months
-plotdata$month <- months(parse_date_time(plotdata$month, "m"))
-
-# plot
-flights_plot <-
-  ggplot(plotdata, aes(x = dep_delay, y = arr_delay)) +
-  geom_point(aes(colour = Destination)) +
+```{r}
+#| echo: false
+#| message: false
+#| fig-width: 8
+#| fig-height: 4.5
+flights |>
+  filter(month %in% c(6, 12), dest %in% c("BOS", "ORD", "LAX")) |>
+  drop_na(dep_delay, arr_delay) |>
+  mutate(month = factor(month.name[month], levels = month.name)) |>
+  ggplot(aes(x = dep_delay, y = arr_delay)) +
+  geom_point(aes(colour = dest)) +
   geom_smooth(colour = "black") +
   facet_wrap(~month) +
+  labs(x = "Departure delay (minutes)", y = "Arrival delay (minutes)",
+       colour = "Destination") +
   theme_minimal() +
-  ylab("Arrival Delay (in minutes)") +
-  xlab("Departure Delay (in minutes)") +
   theme(legend.position = "top")
-
-flights_plot
 ```
 
-\newpage
+2. What happens to the colours of the smooth line if you move `colour = dest` from
+   `geom_point()` to the `aes()` in `ggplot()`? Why?
 
-## Exercise C: `ggplot2` challenge on COVID
+3. Many points lie on top of each other. Name two ways to make this visible, and try one.
 
-Plot the cumulative confirmed COVID cases (on a log scale) for China, France, Germany, Italy, Switzerland, the United Kingdom, and the US. Use John Hopkinds GitHub data. Your graph will look like the example shown below.
+# Exercise 3: COVID cases over time
 
-Hint: download the data as follows:
+The Johns Hopkins University collected the number of confirmed COVID-19 cases per country and
+day. The collection stopped in March 2023.
 
-```{r message=FALSE, warning=FALSE, eval=FALSE}
-df_confirmedraw <- read.csv("https://raw.githubusercontent.com/CSSEGISandData/COVID-19/
-                            master/csse_covid_19_data/csse_covid_19_time_series/
-                            time_series_covid19_confirmed_global.csv")
+```{r eval=FALSE, purl=FALSE}
+url_confirmed <- paste0(
+  "https://raw.githubusercontent.com/CSSEGISandData/COVID-19/master/",
+  "csse_covid_19_data/csse_covid_19_time_series/",
+  "time_series_covid19_confirmed_global.csv"
+)
+confirmed_raw <- read.csv(url_confirmed)
 ```
 
-Various cleaning steps are required (gathering data, reformatting date values, calculating the cumulative sum of cases, ...). For plotting, replace the dates by numbers (the first date is day 1, the second date day 2, etc. -- as shown in the graph). This exercise is inspired by https://mdl.library.utoronto.ca/technology/tutorials/covid-19-data-r.
+1. Look at the first rows and columns. Is the data tidy? What is one row, and what is one
+   column? Are the numbers new cases per day, or totals since the start?
 
+2. Reshape the data to long format and turn the column names into dates. `read.csv()` has
+   changed names such as `1/22/20` into `X1.22.20`.
 
-```{r echo=FALSE, message=FALSE, warning=FALSE}
-df_confirmedraw <- read.csv("https://raw.githubusercontent.com/CSSEGISandData/COVID-19/master/csse_covid_19_data/csse_covid_19_time_series/time_series_covid19_confirmed_global.csv")
+3. Some countries are split into provinces. Sum the cases per country and date.
 
-df_confirmed <- df_confirmedraw %>%
-  pivot_longer( # Make the dataset LONG
-    cols = -c(Country.Region, Province.State, Lat, Long),
-    names_to = "date", values_to = "confirmed"
-  ) %>%
-  group_by(Country.Region, date) %>% # Group the dataset per country and date
-  summarize(confirmed = sum(confirmed)) # Get the sum of confirmed cases per country per date.
+4. Reproduce the figure below for China, France, Germany, Italy, Switzerland, the United
+   Kingdom and the US. The horizontal axis counts the days, with the first date as day 1.
 
-
-# Make some changes in the date format:
-df_confirmed <- df_confirmed %>%
-  mutate(date = sub("X", "", date)) %>% # remove the "x" and substitute them with nothing ("")
-  mutate(date = as.Date(date, "%m.%d.%y")) # Change the character variable "date" into a date format mm.dd.yy
-
-
-# Compute the cumulated number of cases
-df_confirmed <- df_confirmed %>%
-  mutate(confirmed = as.numeric(confirmed)) %>% # See note below
-  arrange(Country.Region, date) %>%
-  # We need to order the data so that dates are in a chronological order
-  # (this is important for the command "cumsum" below)
-  group_by(Country.Region) %>% # We want the cumulated number per country, thus group by country
-  mutate(
-    cumconfirmed = cumsum(confirmed), # Create a variable with cumulated sum
-    days = date - min(date) + 1 # Create a variable with number of days since beginning of pandemic
-  )
-
-# Note: the variable "confirmed" was an integer before we converted it using "as.numeric"
-# typeof(df_confirmed$confirmed)
-# Integers in R have a limited size ()
-# .Machine$integer.max
-# ?as.integer
-#' From the help: "Note that current implementations of R use 32-bit integers for integer
-#' vectors, so the range of representable integers is restricted to about
-#' ±2×10⁹-
-#' Our cumulative sum will go beyond this size. For this reason, we need to transform
-#' our integers into numeric values.
-
-
-# Restrict to the countries of interest
-df_countryselection <- df_confirmed %>%
-  filter(Country.Region == c("US", "Italy", "China", "France", "United Kingdom", "Germany", "Switzerland"))
-
-
-# Plot
-ggplot(
-  data = df_countryselection,
-  aes(x = days, y = cumconfirmed, colour = Country.Region)
-) +
-  geom_line(size = 1) +
-  theme_classic() +
-  labs(
-    title = "Cumulative Covid-19 Confirmed Cases by Country",
-    x = "Days",
-    y = "Confirmed cases (log scale)"
-  ) +
-  theme(plot.title = element_text(hjust = 0.5)) +
-  scale_y_continuous(trans = "log10") # Convert to log scale
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+#| fig-width: 8
+#| fig-height: 4.5
+read.csv(paste0(
+  "https://raw.githubusercontent.com/CSSEGISandData/COVID-19/master/",
+  "csse_covid_19_data/csse_covid_19_time_series/",
+  "time_series_covid19_confirmed_global.csv")) |>
+  pivot_longer(-c(Province.State, Country.Region, Lat, Long),
+               names_to = "date", values_to = "confirmed") |>
+  mutate(date = as.Date(date, format = "X%m.%d.%y")) |>
+  group_by(Country.Region, date) |>
+  summarise(confirmed = sum(confirmed), .groups = "drop") |>
+  filter(Country.Region %in% c("China", "France", "Germany", "Italy",
+                               "Switzerland", "United Kingdom", "US"),
+         confirmed > 0) |>
+  mutate(day = as.numeric(date - as.Date("2020-01-22")) + 1) |>
+  ggplot(aes(x = day, y = confirmed, colour = Country.Region)) +
+  geom_line(linewidth = 1) +
+  scale_y_log10() +
+  labs(title = "Cumulative confirmed COVID-19 cases", x = "Days",
+       y = "Confirmed cases (log scale)", colour = "Country") +
+  theme_classic()
 ```
 
-\newpage
-# Advanced visualization exercise
-## `ggplot2` challenge on corruption
-Import the dataset `EconomistData.csv` to R. The underlying data sources have been used by The Economist (2nd December 2011, ['Corrosive Corruption']( https://www.economist.com/graphic-detail/2011/12/02/corrosive-corruption)) to generate the following figure:
+5. Why is a log scale useful here? What does a straight line mean on such a scale?
 
-```{r echo=FALSE}
-include_graphics("../../../img/economist_corr_hdev.png")
-```
+# Additional exercises for training
 
-Given the data, the challenge is to reproduce (or get as close to) the original figure with `ggplot2`.
+::: {.callout-note}
+Exercise 4 is a challenge. Do it at home, one possible solution is published with the rest.
+:::
 
-<!-- # References -->
-<!-- http://tutorials.iq.harvard.edu/R/Rgraphics/Rgraphics.html -->
+## Exercise 4: corruption and human development
+
+The Economist published the figure below in December 2011
+(["Corrosive corruption"](https://www.economist.com/graphic-detail/2011/12/02/corrosive-corruption)).
+
+![The original figure from The Economist](../../../img/economist_corr_hdev.png)
+
+1. Import `data/EconomistData.csv`. Which variables correspond to the two axes and to the
+   colours?
+
+2. Rebuild the figure with `ggplot2`, and get as close to the original as you can. Build it in
+   steps: points, trend line, labels for selected countries, then scales and theme.
+
+3. Which choices of the original help the reader, and which one would you change?
