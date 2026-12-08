@@ -25,248 +25,26 @@ execute:
 ```{r set-options, echo=FALSE, message=FALSE, warning=FALSE, cache=FALSE}
 options(width = 100)
 library(knitr)
-library(dplyr)
 library(tidyverse)
 library(ggplot2)
-library(tidyr)
 library(ggthemes)
 ```
 
 
 ## Plan for today
 
-1. Recap
-3. Wrap up course and group project
-4. Exam Info
+1. Data viz: still two exercises...
+3. Wrap up course, check in
+4. How to prepare for the exam
 5. Suggested Improvements
 6. Concluding remarks
 7. Q&A
 
 
 
-# Recap: Data Visualization and Text Data
+# Recap: Data Visualization
 
 
-##
-
-#### Geiser David
-```{r echo=FALSE, warning=FALSE}
-library(readxl)
-costs <- read_excel("../../data/health_costs_canton.xlsx")
-
-costs_idx <- costs |>
-  filter(sex == "total") |>
-  arrange(canton, year) |>
-  group_by(canton) |>
-  mutate(index = cost_pc / cost_pc[year == 1997] * 100) |>
-  ungroup()
-
-ch_end <- filter(costs_idx, canton == "CH", year == max(year))
-
-ggplot(costs_idx, aes(x = year, y = index, group = canton)) +
-  geom_hline(yintercept = 100, linetype = "dashed", color = "grey50") +
-  geom_line(color = "grey80", linewidth = 0.4) +
-  geom_line(data = filter(costs_idx, canton == "CH"),
-            color = "firebrick", linewidth = 1.2) +
-  geom_text(data = ch_end, label = "Switzerland",
-            hjust = 0, nudge_x = 0.4,
-            color = "firebrick", fontface = "bold") +
-  scale_x_continuous(breaks = c(1997, seq(2000, 2024, by = 4)),
-                     expand = expansion(c(0, 0))) +
-  coord_cartesian(clip = "off") +
-  labs(
-    title = "Health costs grew 2.5-fold since 1997",
-    subtitle = "Costs per insured person, index 1997 = 100. Grey lines: cantons",
-    x = NULL, y = NULL,
-    caption = "Source: compulsory health insurance costs per insured person"
-  ) +
-  theme_minimal(base_size = 12) +
-  theme(
-    panel.grid.minor    = element_blank(),
-    panel.grid.major.x  = element_blank(),
-    plot.title.position = "plot",
-    plot.margin         = margin(t = 5, r = 80, b = 5, l = 5)
-  )
-
-```
-
-##
-
-#### Timotej
-
-```{r echo=FALSE, warning=FALSE}
-# keep totals, index per canton
-idx <- costs |>
-    filter(sex == "total") |>
-    arrange(canton, year) |>
-    group_by(canton) |>
-    mutate(index = cost_pc / cost_pc[year == 1997] * 100) |>
-    ungroup()
-
-# checks
-# idx |> filter(year == 1997) |> count(index)
-# nrow(idx)
-
-# ranking 2024
-# idx |>
-#     filter(year == 2024) |>
-#     arrange(-index) |>
-#     select(canton, cost_pc, index)
-
-# plot
-ggplot(idx, aes(x = year, y = index, group = canton)) +
-    geom_line(color = "grey75", linewidth = 0.4) +
-    geom_line(
-        data = filter(idx, canton == "CH"),
-        color = "firebrick",
-        linewidth = 1.2
-    ) +
-    geom_hline(yintercept = 100, linetype = "dashed") +
-    annotate(
-        "text",
-        x = 2024,
-        y = 265,
-        label = "Switzerland",
-        color = "firebrick",
-        hjust = 1
-    ) +
-    scale_x_continuous(breaks = seq(1997, 2024, by = 3)) +
-    labs(
-        title = "Health costs per insured grew roughly 2.6x since 1997",
-        subtitle = "Index of gross costs per insured person, 1997 = 100; grey = cantons",
-        x = NULL,
-        y = "Index (1997 = 100)",
-        caption = "Source: L9/L10 data, compulsory health insurance"
-    ) +
-    theme_minimal()
-```
-
-## Andrei Fecioru
-
-```{r echo=FALSE, warning=FALSE}
-# 1) + 2) Index 1997 = 100 for each canton (CH is in the data as canton == "CH")
-index <- costs |>
-  filter(sex == "total") |>
-  arrange(canton, year) |>
-  group_by(canton) |>
-  mutate(index = cost_pc / cost_pc[year == 1997] * 100) |>
-  ungroup()
-
-# check: every canton must be exactly 100 in 1997
-# index |> filter(year == 1997) |> distinct(index)
-
-# Ranking in 2024 (who grew fastest / slowest?)
-# index |> filter(year == 2024) |> arrange(desc(index)) |> select(canton, region, index)
-
-# Highlight: Switzerland + fastest (AI) + slowest (GE); all other cantons in grey
-highlight <- c("CH", "AI", "GE")
-
-index_plot <- index |>
-  mutate(group = if_else(canton %in% highlight, canton, "Other cantons"))
-
-labels_2024 <- index_plot |>
-  filter(year == 2024, canton %in% highlight)
-
-# 3) Plot
-index_plot |>
-  ggplot(aes(x = year, y = index, group = canton)) +
-  geom_line(data = filter(index_plot, group == "Other cantons"),
-            color = "grey80", linewidth = 0.5) +
-  geom_line(data = filter(index_plot, group != "Other cantons"),
-            aes(color = group), linewidth = 1.2) +
-  geom_hline(yintercept = 100, linetype = "dashed", color = "grey50") +
-  geom_text(data = labels_2024,
-            aes(label = paste0(canton, ": ", round(index)), color = group),
-            hjust = -0.1, size = 3.5, show.legend = FALSE) +
-  scale_color_manual(values = c("CH" = "black", "AI" = "firebrick", "GE" = "dodgerblue3")) +
-  scale_x_continuous(breaks = seq(2000, 2025, by = 5)) +
-  coord_cartesian(xlim = c(1997, 2027)) +
-  labs(
-    x = NULL,
-    y = "Index (1997 = 100)",
-    title = "Healthcare costs grew fastest where they used to be lowest",
-    subtitle = "Costs per insured person, 1997 = 100. Switzerland: x2.5; Appenzell I.Rh.: x3.0; Geneva: x2.0",
-    color = NULL,
-    caption = "Source: FOPH, MOKKE data (gross benefits, compulsory health insurance)"
-  ) +
-  theme_classic() +
-  theme(
-    legend.position = "none",
-    axis.text = element_text(size = 12)
-  )
-
-# Story: all cantons more than doubled their costs since 1997 (CH: index 249).
-# Growth was fastest in low-cost, rural German-speaking cantons (AI 302, NW 300, AR 293)
-# and slowest in the high-cost French-speaking and city cantons (GE 197, FR 210, VD 213, BS 217).
-# -> Cantons are converging: the cheap ones are catching up, the gap in levels is shrinking.
-```
-
-## Sabrina rietiker
-
-```{r echo=FALSE, warning=FALSE}
-
-tot <- costs |>
-  filter(sex == "total")
-
-idx <- tot |>
-  group_by(canton) |>
-  arrange(year) |>
-  mutate(index = cost_pc / cost_pc[year == 1997] * 100) |>
-  ungroup()
-
-ggplot() +
-  geom_line(data = filter(idx, canton != "CH"),
-            aes(x = year, y = index, group = canton),
-            colour = "grey70") +
-  geom_line(data = filter(idx, canton == "CH"),
-            aes(x = year, y = index),
-            colour = "red", linewidth = 1.3) +
-  geom_hline(yintercept = 100, linetype = "dashed") +
-  labs(x = "Year", y = "Health costs per capita (1997 = 100)",
-       title = "Health cost growth by canton",
-       caption = "Red: Switzerland. Grey: cantons.") +
-  theme_minimal()
-```
-
-
-##
-```{r echo=FALSE, warning=FALSE}
-# my solution
-indexed <- costs |>
-    filter(sex == "total") |>
-    mutate(index = 100 * cost_pc / cost_pc[year == 1997], .by = canton)
-
-# indexed |>
-#     filter(year == 2024) |>
-#     arrange(desc(index)) |>
-#     select(canton, region, cost_pc, index) |>
-#     slice(c(1:3, (n() - 2):n())) # fastest and slowest growth
-
-indexed |>
-    ggplot(aes(year, index, group = canton)) +
-    geom_line(colour = "darkgreen", alpha = 0.2) +
-    geom_line(
-        data = filter(indexed, canton %in% c("CH")),
-        colour = "darkgreen",
-        linewidth = 1.4
-    ) +
-    geom_hline(yintercept = 100, color = "grey65", linetype = 2) +
-    annotate("text", x = 2023, y = 100, label = "1997 level = 100",
-             hjust = 1, vjust = 1.5, size = 3.5, colour = "grey45") +
-    scale_y_continuous(lim = c(0, 310)) +
-    labs(
-        x = NULL,
-        y = NULL,
-        title = "Health costs per insured person grew in every canton",
-        subtitle = "Grey: cantons; green: Switzerland"
-    ) +
-    theme_minimal() +
-    theme(
-        panel.grid.minor = element_blank(),
-        panel.grid.major.x = element_blank(),
-        plot.title.position = "plot"
-    )
-```
 
 ## Data visualization
 
@@ -630,98 +408,230 @@ include_graphics("../../img/viz_density.png")
 #### 4 data points: 0.39, 0.56, 0.3, 2000 😱
 
 
-<!-- ##  Text analysis -->
-
-<!-- - Text as data has become increasingly available due to the Internet and text digitization. -->
-<!-- - Examples: literary texts, financial analyses, social media reactions, political discourses, etc. -->
-<!-- - Main challenge: **Text is unstructured**. -->
 
 
-<!-- ## Eight Steps in Text Analysis
 
-Focus on steps 1-4 in this course.
-```{r nlppipeline, echo=FALSE, out.width = "95%", fig.align='center',  purl=FALSE}
-include_graphics("../../img/nlp_pipeline.jpg")
+##
+
+#### Geiser David
+```{r echo=FALSE, warning=FALSE}
+library(readxl)
+costs <- read_excel("../../data/health_costs_canton.xlsx")
+
+costs_idx <- costs |>
+  filter(sex == "total") |>
+  arrange(canton, year) |>
+  group_by(canton) |>
+  mutate(index = cost_pc / cost_pc[year == 1997] * 100) |>
+  ungroup()
+
+ch_end <- filter(costs_idx, canton == "CH", year == max(year))
+
+ggplot(costs_idx, aes(x = year, y = index, group = canton)) +
+  geom_hline(yintercept = 100, linetype = "dashed", color = "grey50") +
+  geom_line(color = "grey80", linewidth = 0.4) +
+  geom_line(data = filter(costs_idx, canton == "CH"),
+            color = "firebrick", linewidth = 1.2) +
+  geom_text(data = ch_end, label = "Switzerland",
+            hjust = 0, nudge_x = 0.4,
+            color = "firebrick", fontface = "bold") +
+  scale_x_continuous(breaks = c(1997, seq(2000, 2024, by = 4)),
+                     expand = expansion(c(0, 0))) +
+  coord_cartesian(clip = "off") +
+  labs(
+    title = "Health costs grew 2.5-fold since 1997",
+    subtitle = "Costs per insured person, index 1997 = 100. Grey lines: cantons",
+    x = NULL, y = NULL,
+    caption = "Source: compulsory health insurance costs per insured person"
+  ) +
+  theme_minimal(base_size = 12) +
+  theme(
+    panel.grid.minor    = element_blank(),
+    panel.grid.major.x  = element_blank(),
+    plot.title.position = "plot",
+    plot.margin         = margin(t = 5, r = 80, b = 5, l = 5)
+  )
+
 ```
 
-- In `R`, we use `quanteda`: Comprehensive package for preprocessing, visualization, and statistical analysis of text data.
+##
 
-```{r packages, echo=FALSE, eval = FALSE}
-pacman::p_load(
-    tidytext,
-    quanteda,
-    readtext,
-    stringr,
-    quanteda.textstats,
-    quanteda.textplots
-)
+#### Timotej
+
+```{r echo=FALSE, warning=FALSE}
+# keep totals, index per canton
+idx <- costs |>
+    filter(sex == "total") |>
+    arrange(canton, year) |>
+    group_by(canton) |>
+    mutate(index = cost_pc / cost_pc[year == 1997] * 100) |>
+    ungroup()
+
+# checks
+# idx |> filter(year == 1997) |> count(index)
+# nrow(idx)
+
+# ranking 2024
+# idx |>
+#     filter(year == 2024) |>
+#     arrange(-index) |>
+#     select(canton, cost_pc, index)
+
+# plot
+ggplot(idx, aes(x = year, y = index, group = canton)) +
+    geom_line(color = "grey75", linewidth = 0.4) +
+    geom_line(
+        data = filter(idx, canton == "CH"),
+        color = "firebrick",
+        linewidth = 1.2
+    ) +
+    geom_hline(yintercept = 100, linetype = "dashed") +
+    annotate(
+        "text",
+        x = 2024,
+        y = 265,
+        label = "Switzerland",
+        color = "firebrick",
+        hjust = 1
+    ) +
+    scale_x_continuous(breaks = seq(1997, 2024, by = 3)) +
+    labs(
+        title = "Health costs per insured grew roughly 2.6x since 1997",
+        subtitle = "Index of gross costs per insured person, 1997 = 100; grey = cantons",
+        x = NULL,
+        y = "Index (1997 = 100)",
+        caption = "Source: L9/L10 data, compulsory health insurance"
+    ) +
+    theme_minimal()
 ```
--->
 
+## Andrei Fecioru
 
+```{r echo=FALSE, warning=FALSE}
+# 1) + 2) Index 1997 = 100 for each canton (CH is in the data as canton == "CH")
+index <- costs |>
+  filter(sex == "total") |>
+  arrange(canton, year) |>
+  group_by(canton) |>
+  mutate(index = cost_pc / cost_pc[year == 1997] * 100) |>
+  ungroup()
 
+# check: every canton must be exactly 100 in 1997
+# index |> filter(year == 1997) |> distinct(index)
 
+# Ranking in 2024 (who grew fastest / slowest?)
+# index |> filter(year == 2024) |> arrange(desc(index)) |> select(canton, region, index)
 
-<!--
-## Shiny app
+# Highlight: Switzerland + fastest (AI) + slowest (GE); all other cantons in grey
+highlight <- c("CH", "AI", "GE")
 
-- **Shiny** is an R package that makes it easy to build interactive web apps straight from R.
-- Example with Data from the European Quality of Government Index (EQI).
-- This index focuses on both perceptions and experiences with public sector corruption.
-- Data: **EQI-CATI Country Level 2010-2024** (only phone interviews).
-- Source: [QoG Institute](https://www.gu.se/en/quality-government/qog-data/data-downloads/european-quality-of-government-index)
+index_plot <- index |>
+  mutate(group = if_else(canton %in% highlight, canton, "Other cantons"))
 
+labels_2024 <- index_plot |>
+  filter(year == 2024, canton %in% highlight)
 
-## Data: EQI-CATI Country Level 2010-2024
+# 3) Plot
+index_plot |>
+  ggplot(aes(x = year, y = index, group = canton)) +
+  geom_line(data = filter(index_plot, group == "Other cantons"),
+            color = "grey80", linewidth = 0.5) +
+  geom_line(data = filter(index_plot, group != "Other cantons"),
+            aes(color = group), linewidth = 1.2) +
+  geom_hline(yintercept = 100, linetype = "dashed", color = "grey50") +
+  geom_text(data = labels_2024,
+            aes(label = paste0(canton, ": ", round(index)), color = group),
+            hjust = -0.1, size = 3.5, show.legend = FALSE) +
+  scale_color_manual(values = c("CH" = "black", "AI" = "firebrick", "GE" = "dodgerblue3")) +
+  scale_x_continuous(breaks = seq(2000, 2025, by = 5)) +
+  coord_cartesian(xlim = c(1997, 2027)) +
+  labs(
+    x = NULL,
+    y = "Index (1997 = 100)",
+    title = "Healthcare costs grew fastest where they used to be lowest",
+    subtitle = "Costs per insured person, 1997 = 100. Switzerland: x2.5; Appenzell I.Rh.: x3.0; Geneva: x2.0",
+    color = NULL,
+    caption = "Source: FOPH, MOKKE data (gross benefits, compulsory health insurance)"
+  ) +
+  theme_classic() +
+  theme(
+    legend.position = "none",
+    axis.text = element_text(size = 12)
+  )
 
-- 28 Countries for 5 years (2010, 2013, 2017, 2021, 2024)
-- Focus on three variables about the health care system:
-
-  - `Ed_qual`/`Hel_qual`/`Law_qual`: *"How would you rate the quality of the education/public health care system/police force in your area?"* (1 very poor - 10 excllent)
-  - `Helimpart1`: *"Certain people are given special advantages in the public health care system in my area."* (1 strongly disagree - 10 strongly agree)
-  - `Hel_ask`: "*In the last 12 months, have you or anyone in your family been asked by a public official to give an informal gift or bribe in health or medical services?*" (Share of population who said "Yes" to above-stated question).
-
-
-## Data: EQI-CATI Country Level 2010-2024
-
-```{r}
-eqi <- read_csv("../code_examples/qog_eqicati_long_24.csv") |>
-  select(cname, year, Ed_qual, Hel_qual, Law_qual, Helimpart1, Hel_ask)
-
-head(eqi)
+# Story: all cantons more than doubled their costs since 1997 (CH: index 249).
+# Growth was fastest in low-cost, rural German-speaking cantons (AI 302, NW 300, AR 293)
+# and slowest in the high-cost French-speaking and city cantons (GE 197, FR 210, VD 213, BS 217).
+# -> Cantons are converging: the cheap ones are catching up, the gap in levels is shrinking.
 ```
--->
+
+## Sabrina rietiker
+
+```{r echo=FALSE, warning=FALSE}
+
+tot <- costs |>
+  filter(sex == "total")
+
+idx <- tot |>
+  group_by(canton) |>
+  arrange(year) |>
+  mutate(index = cost_pc / cost_pc[year == 1997] * 100) |>
+  ungroup()
+
+ggplot() +
+  geom_line(data = filter(idx, canton != "CH"),
+            aes(x = year, y = index, group = canton),
+            colour = "grey70") +
+  geom_line(data = filter(idx, canton == "CH"),
+            aes(x = year, y = index),
+            colour = "red", linewidth = 1.3) +
+  geom_hline(yintercept = 100, linetype = "dashed") +
+  labs(x = "Year", y = "Health costs per capita (1997 = 100)",
+       title = "Health cost growth by canton",
+       caption = "Red: Switzerland. Grey: cantons.") +
+  theme_minimal()
+```
 
 
-# Exam
+##
+```{r echo=FALSE, warning=FALSE}
+# my solution
+indexed <- costs |>
+    filter(sex == "total") |>
+    mutate(index = 100 * cost_pc / cost_pc[year == 1997], .by = canton)
 
+# indexed |>
+#     filter(year == 2024) |>
+#     arrange(desc(index)) |>
+#     select(canton, region, cost_pc, index) |>
+#     slice(c(1:3, (n() - 2):n())) # fastest and slowest growth
 
-## 📢 Decentral exam and LockDown browser
+indexed |>
+    ggplot(aes(year, index, group = canton)) +
+    geom_line(colour = "darkgreen", alpha = 0.2) +
+    geom_line(
+        data = filter(indexed, canton %in% c("CH")),
+        colour = "darkgreen",
+        linewidth = 1.4
+    ) +
+    geom_hline(yintercept = 100, color = "grey65", linetype = 2) +
+    annotate("text", x = 2023, y = 100, label = "1997 level = 100",
+             hjust = 1, vjust = 1.5, size = 3.5, colour = "grey45") +
+    scale_y_continuous(lim = c(0, 310)) +
+    labs(
+        x = NULL,
+        y = NULL,
+        title = "Health costs per insured person grew in every canton",
+        subtitle = "Grey: cantons; green: Switzerland"
+    ) +
+    theme_minimal() +
+    theme(
+        panel.grid.minor = element_blank(),
+        panel.grid.major.x = element_blank(),
+        plot.title.position = "plot"
+    )
+```
 
-#### Exam for exchange students
-- 18.12.2025 at 16:15.
-- **BYO + cord🔌 + 🖱️**
-
-#### Lockdown browser
-- Exam and LockDown Browser: check Sharepoint on [StudentWeb](https://universitaetstgallen.sharepoint.com/sites/PruefungenDE/SitePages/en/Digitale-Pr%C3%BCfungen-(BYOD).aspx#how-to-prepare-for-a-digital-exam) and test on Canvas.
-
-
-## Exam questions
-
-  - True/False questions, multiple-choice questions, and multiple-correct options. These are designed to test your understanding of the material.
-  - ❗Exactly same style  and structure as quizzes and mock exam❗
-  - We do not invent wrong function parameters or misspell function names etc to mislead you!
-  - 'Passive' knowledge of key R syntax and most important functions of core lecture contents are important!
-
-<br>
-
-  - Work step-by-step through the code example. What happens in each parenthesis, on each line?
-  - From the inner part to the outer part, from top to bottom.
-  - Use pencil/paper to keep track of values, data structures (how does a data-frame look like?), classes.
-  - Importantly, if a code-example question refers to specific functions, you can always assume that the corresponding package is also loaded.
-
-
-## Questions on the examination?
 
 
 
@@ -836,6 +746,8 @@ include_graphics("../../img/data_science_pipeline.png")
   - You had first examples on how this is applied in the finance industry
 
 
+
+
 # Course Evaluation and Feedback
 
 ## Course evaluation
@@ -854,6 +766,40 @@ include_graphics("../../img/qr_evaluation_2025.png")
 ```
 
 [Link 🔗](https://go.blueja.io/irtnIL3QI0OgSPRQeOEAVw)
+
+
+
+
+# Exam
+
+
+## 📢 Decentral exam and LockDown browser
+
+#### Exam for exchange students
+- 18.12.2025 at 16:15.
+- **BYO + cord🔌 + 🖱️**
+
+#### Lockdown browser
+- Exam and LockDown Browser: check Sharepoint on [StudentWeb](https://universitaetstgallen.sharepoint.com/sites/PruefungenDE/SitePages/en/Digitale-Pr%C3%BCfungen-(BYOD).aspx#how-to-prepare-for-a-digital-exam) and test on Canvas.
+
+
+## Exam questions
+
+  - True/False questions, multiple-choice questions, and multiple-correct options. These are designed to test your understanding of the material.
+  - ❗Exactly same style  and structure as quizzes and mock exam❗
+  - We do not invent wrong function parameters or misspell function names etc to mislead you!
+  - 'Passive' knowledge of key R syntax and most important functions of core lecture contents are important!
+
+<br>
+
+  - Work step-by-step through the code example. What happens in each parenthesis, on each line?
+  - From the inner part to the outer part, from top to bottom.
+  - Use pencil/paper to keep track of values, data structures (how does a data-frame look like?), classes.
+  - Importantly, if a code-example question refers to specific functions, you can always assume that the corresponding package is also loaded.
+
+
+## Questions on the examination?
+
 
 
 
