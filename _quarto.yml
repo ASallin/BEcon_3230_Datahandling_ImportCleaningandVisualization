@@ -61,6 +61,10 @@ project:
     - materialsExercises/05_data_analysis/exercises/05_data_analysis_sample_solution.html
     - materialsLecture/slides/html/10_visualization.html
     - materialsLecture/scripts/Lecture10_Script.R
+    - materialsLecture/slides/html/11_wrapup.html
+    - materialsExercises/06_visualization/exercises/06_data_analysis_handout.html
+    - materialsExercises/06_visualization/exercises/06_data_analysis_sample_solution.html
+    - materialsExercises/06_visualization/data/EconomistData.csv
 
 website:
   title: "Data Handling 2026"
