@@ -1,4 +1,4 @@
-library(ggplot2)
+library(tidyverse)
 
 dataChallenge <- data.frame(
   Location = rep(c("Bahamas Beach", "French Riviera", "Hawaiian Club"), each = 3),
@@ -8,7 +8,9 @@ dataChallenge <- data.frame(
     260000, 200000, 210000,  # French Riviera (FY93, FY94, FY95)
     450000, 500000, 400000   # Hawaiian Club (FY93, FY94, FY95)
   )
-)
+) |>
+  # order resorts by revenue (highest first) for bars, legend and colours
+  mutate(Location = fct_reorder(Location, Revenue, .desc = TRUE))
 
 ggplot(dataChallenge, aes(x = Fiscal_Year, y = Revenue, fill = Location)) +
   geom_bar(stat = "identity", position = position_dodge()) +
@@ -19,6 +21,7 @@ ggplot(dataChallenge, aes(x = Fiscal_Year, y = Revenue, fill = Location)) +
   ) +
   scale_y_continuous(labels = scales::dollar) +
   scale_x_discrete(labels = c("1993", "1994", "1995")) +
+  scale_fill_brewer(palette = "Set1") +
   theme_classic() +
   theme(legend.position = "bottom")
 
@@ -34,6 +37,7 @@ ggplot(dataChallenge, aes(x = Fiscal_Year, y = Revenue, color = Location,
   scale_y_continuous(labels = scales::dollar) +
   scale_x_discrete(labels = c("1993", "1994", "1995"),
                    expand = expansion(add = c(0.5, 0.5))) +
+  scale_color_brewer(palette = "Set1") +
   theme_classic() +
   theme(legend.position = "bottom")
 

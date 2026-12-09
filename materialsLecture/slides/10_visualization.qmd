@@ -1898,7 +1898,6 @@ indexed |>
   slice(c(1:3, (n() - 2):n()))      # fastest and slowest growth
 ```
 
-Levels and growth tell different stories: the cheapest cantons in 1997 (AI, NW, AR) tripled, Geneva "only" doubled. So cantons converge in relative terms, while the sd in CHF (previous section) grew from 440 to 665. Nice discussion: *converging or diverging? It depends on the measure.*
 
 
 

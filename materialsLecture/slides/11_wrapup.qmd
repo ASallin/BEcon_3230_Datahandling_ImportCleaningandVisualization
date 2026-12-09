@@ -20,6 +20,9 @@ cache: false
 execute:
   echo: true
   cache: true
+knitr:
+  opts_chunk:
+    autodep: true
 ---
 
 ```{r set-options, echo=FALSE, message=FALSE, warning=FALSE, cache=FALSE}
@@ -33,180 +36,52 @@ library(ggthemes)
 
 ## Plan for today
 
-1. Data viz: still two exercises...
-3. Wrap up course, check in
-4. How to prepare for the exam
-5. Suggested Improvements
-6. Concluding remarks
-7. Q&A
+1. Data viz: we still have some work to do 😓
+2. Course wrap up
+3. Your Feedback and concluding remarks
+4. How to best prepare for the exam
+5. Q&A
 
 
 
-# Recap: Data Visualization
-
-
-
-## Data visualization
-
-Two ways: display data through **tables** or **graphs**. Depends on the purpose.
-
-Use `ggplot()` and the grammar of graphics to produce effective graphs.
-
-
-## A Design Problem (self-study)
-
-What is wrong with the graph below? Create your own version of the graph.
-
-```{r echo= FALSE, out.width="120%", fig.align="center", fig.cap = "Source: [perceptual edge](https://perceptualedge.com/example3.php)" }
-include_graphics("../../img/example3problem.gif")
-```
-
-```{r, echo = FALSE}
-dataChallenge <- data.frame(
-  Location = rep(c("Bahamas Beach", "French Riviera", "Hawaiian Club"), each = 3),
-  Fiscal_Year = rep(c("FY93", "FY94", "FY95"), times = 3),
-  Revenue = c(
-    250000, 275000, 350000,  # Bahamas Beach (FY93, FY94, FY95)
-    260000, 200000, 210000,  # French Riviera (FY93, FY94, FY95)
-    450000, 500000, 400000   # Hawaiian Club (FY93, FY94, FY95)
-  )
-)
-```
-
-## A first solution: comparative performance
-
-:::: {.columns}
-
-::: {.column width="60%"}
-```{r echo=FALSE, out.width="85%", fig.width=4.9, fig.height=3.5, message=FALSE}
-ggplot(dataChallenge, aes(x = Fiscal_Year, y = Revenue, fill = Location)) +
-  geom_bar(stat = "identity", position = position_dodge()) +
-  labs(
-    title = "Resort Revenues by Location and Year",
-    x = "",
-    y = "Revenue (in USD)"
-  ) +
-  scale_y_continuous(labels = scales::dollar) +
-  scale_x_discrete(labels = c("1993", "1994", "1995")) +
-  theme_classic() +
-  theme(legend.position = "bottom")
-```
-:::
-
-::: {.column width="40%"}
-
-- The three resorts have been arranged in order of rank, based on revenue, to highlight their comparative performance.
-- The years have been arranged from left to right, which is intuitive.
-- The legend has been placed below the bars.
-
-:::
-::::
-<details> <summary>Show code</summary>
-```{r echo=TRUE, eval = FALSE, message=FALSE}
-ggplot(dataChallenge, aes(x = Fiscal_Year, y = Revenue, fill = Location)) +
-  geom_bar(stat = "identity", position = position_dodge()) +
-  labs(
-    title = "Resort Revenues by Location and Year",
-    x = "Year",
-    y = "Revenue (in USD)"
-  ) +
-  scale_y_continuous(labels = scales::dollar) +
-  scale_x_discrete(labels = c("1993", "1994", "1995")) +
-  theme_classic() +
-  theme(legend.position = "bottom")
-```
-</details>
-
-
-
-## A second solution: change of revenue over time
-
-:::: {.columns}
-
-::: {.column width="60%"}
-```{r echo=FALSE, out.width="85%", fig.width=4.9, fig.height=3.5, message=FALSE}
-ggplot(dataChallenge, aes(x = Fiscal_Year, y = Revenue, color = Location,
-                          group = Location)) +
-  geom_line(size = 2) +
-  geom_text(data = dataChallenge[dataChallenge$Fiscal_Year == "FY95", ],
-            aes(label = Location), hjust = 0, nudge_x = 0.1, nudge_y = 0) +
-  labs(
-    title = "Resort Revenues by Location and Year",
-    x = "",
-    y = "Revenue (in USD)"
-  ) +
-  scale_y_continuous(labels = scales::dollar, limits = c(0, 500000)) +
-  scale_x_discrete(labels = c("1993", "1994", "1995"),
-                   expand = expansion(add = c(0.5, 1))) +
-  theme_classic() +
-  theme(legend.position = "none")  +
-  scale_color_brewer(palette = "Set1")
-```
-:::
-
-::: {.column width="40%"}
-
-- This design makes it easy to see how revenue has changed from year to year at each of these resorts.
-
-:::
-::::
-<details> <summary>Show code</summary>
-```{r echo=TRUE, eval = FALSE, message=FALSE}
-ggplot(dataChallenge, aes(x = Fiscal_Year, y = Revenue, color = Location,
-                          group = Location)) +
-  geom_line(size = 2) +
-  geom_text(data = dataChallenge[dataChallenge$Fiscal_Year == "FY95", ],
-            aes(label = Location), hjust = 0, nudge_x = 0.1, nudge_y = 0) +
-  labs(
-    title = "Resort Revenues by Location and Year",
-    x = "",
-    y = "Revenue (in USD)"
-  ) +
-  scale_y_continuous(labels = scales::dollar, limits = c(0, 500000)) +
-  scale_x_discrete(labels = c("1993", "1994", "1995"),
-                   expand = expansion(add = c(0.5, 1))) +
-  theme_classic() +
-  theme(legend.position = "none")  +
-  scale_color_brewer(palette = "Set1")
-```
-</details>
-
-
-
+# Data viz: unfinished business 😓
 
 ## Tufte's principles of data visualization
 
 :::: {.columns}
 
 ::: {.column width="33%"}
-#### Minimize the **Lie Factor** <br>
+#### Minimize **Lie Factor** <br>
 $\frac{\text{size of effect shown in graphic}}{\text{size of effect in data}}$
 
 :::
 
-::: {.column width="33%"}
+::: {.column .fragment width="33%"}
 
 <br>
 
-#### Maximize the **Data-ink Ratio** <br>
+#### Maximize **Data-ink Ratio** <br>
 $\frac{\text{ink used for data points}}{\text{total ink used to print the graphic}}$
 <!-- = proportion of a graphic's ink devoted to the non-redundant display of data-information -->
 <!-- The closer this ratio is to 1 the less distracted the user will be and the easier it will be to visualize the data. -->
 :::
 
-::: {.column width="33%"}
+::: {.column .fragment width="33%"}
 
 <br>
 
 <br>
 
-#### Maximize the **Data density** <br>
+#### Maximize **Data density** <br>
 $\frac{\text{number of entries in data matrix}}{\text{area of data graphic}}$
 
 :::
 ::::
 
-## Minimize the **Lie Factor**
+
+
+
+## Lie Factor = ?
 
 ```{r echo=FALSE, eval = TRUE, out.width = "100%", message=FALSE, warning=FALSE}
 two_by_two_matrix <- data.frame(Candidate = c("Alex", "Nora"),
@@ -218,7 +93,7 @@ two_by_two_matrix <- data.frame(Candidate = c("Alex", "Nora"),
 
 ::: {.column width="50%"}
 
-```{r echo=FALSE, eval = TRUE, out.width = "100%", message=FALSE, warning=FALSE, fig.align='center'}
+```{r echo=FALSE, eval = TRUE, out.width = "100%", fig.width=5, fig.height=3.25, message=FALSE, warning=FALSE, fig.align='center'}
 ggplot(two_by_two_matrix, aes(x = Candidate, y = results, fill = Candidate)) +
   geom_col() +
   labs(title = "Lie Factor = 1",
@@ -236,7 +111,7 @@ ggplot(two_by_two_matrix, aes(x = Candidate, y = results, fill = Candidate)) +
 
 ::: {.column width="50%"}
 
-```{r echo=FALSE, eval = TRUE, out.width = "100%", message=FALSE, warning=FALSE, fig.align='center'}
+```{r echo=FALSE, eval = TRUE, out.width = "100%", fig.width=5, fig.height=3.25, message=FALSE, warning=FALSE, fig.align='center'}
 ggplot(two_by_two_matrix, aes(x = Candidate, y = results, fill = Candidate)) +
   geom_col(with = 1) +
   labs(title = "Lie Factor = ?",
@@ -250,14 +125,106 @@ ggplot(two_by_two_matrix, aes(x = Candidate, y = results, fill = Candidate)) +
   theme(legend.position = "none")
 ```
 <details> <summary>Lie Factor</summary>
-The Lie Factor is 3.7 ((10/2.5)/(100/92.5))
+Lie Factor is 37: (((10 - 2.5)/2.5) / ((100 - 92.5)/92.5))
 </details>
 :::
 
-:::aside
-Do you recognize the theme?
-:::
 ::::
+
+
+
+
+## Minimize the **Lie Factor**: stock market crash?!
+
+```{r sp500-data, echo=FALSE, message=FALSE, warning=FALSE}
+library(tidyquant)
+
+# S&P 500 daily closing prices from Yahoo Finance
+sp500 <- tq_get("^GSPC", get = "stock.prices",
+                from = "1995-01-01", to = "2015-12-31")
+
+# Zoom window: the weeks after the Lehman Brothers bankruptcy (15 Sep 2008)
+crash_from <- as.Date("2008-09-01")
+crash_to   <- as.Date("2008-10-31")
+sp500_crash <- sp500 |> filter(date >= crash_from, date <= crash_to)
+```
+
+:::: {.columns}
+
+::: {.column width="33%"}
+#### Zoomed in
+
+```{r echo=FALSE, message=FALSE, warning=FALSE, fig.width=4, fig.height=3.5}
+ggplot(sp500_crash, aes(x = date, y = close)) +
+  geom_line(color = "blue") +
+  geom_point(color = "blue", size = 0.8) +
+  scale_y_continuous(labels = scales::dollar) +
+  labs(title = "S&P 500, autumn 2008", x = NULL, y = NULL) +
+  theme_classic()
+```
+:::
+
+::: {.column width="33%"}
+#### Showing entire scale
+
+```{r echo=FALSE, message=FALSE, warning=FALSE, fig.width=4, fig.height=3.5}
+ggplot(sp500_crash, aes(x = date, y = close)) +
+  geom_line(color = "blue") +
+  geom_point(color = "blue", size = 0.8) +
+  scale_y_continuous(labels = scales::dollar, limits = c(0, NA)) +
+  labs(title = "S&P 500, autumn 2008", x = NULL, y = NULL) +
+  theme_classic()
+```
+:::
+
+::: {.column width="33%"}
+#### Shown in context
+
+```{r echo=FALSE, message=FALSE, warning=FALSE, fig.width=4, fig.height=3.5}
+ggplot(sp500, aes(x = date, y = close)) +
+  geom_line(color = "blue", linewidth = 0.3) +
+  scale_y_continuous(labels = scales::dollar, limits = c(0, NA)) +
+  labs(title = "S&P 500, 1995-2015", x = NULL, y = NULL) +
+  theme_classic()
+```
+:::
+
+::::
+
+<details> <summary>Show code using `tidyquant` to get financial data</summary>
+```{r echo=TRUE, eval=FALSE}
+library(tidyquant)
+
+sp500 <- tq_get("^GSPC", get = "stock.prices",
+                from = "1995-01-01", to = "2015-12-31")
+
+crash_from <- as.Date("2008-09-01")
+crash_to   <- as.Date("2008-10-31")
+sp500_crash <- sp500 |> filter(date >= crash_from, date <= crash_to)
+
+# 1. Zoomed in (ggplot truncates the y-axis by default)
+ggplot(sp500_crash, aes(x = date, y = close)) +
+  geom_line(color = "blue") +
+  scale_y_continuous(labels = scales::dollar) +
+  theme_classic()
+
+# 2. Entire scale: force the y-axis to start at 0
+ggplot(sp500_crash, aes(x = date, y = close)) +
+  geom_line(color = "blue") +
+  scale_y_continuous(labels = scales::dollar, limits = c(0, NA)) +
+  theme_classic()
+
+# 3. In context: long series, crash window marked with a dashed box
+ggplot(sp500, aes(x = date, y = close)) +
+  geom_line(color = "blue", linewidth = 0.3) +
+  scale_y_continuous(labels = scales::dollar, limits = c(0, NA)) +
+  theme_classic()
+```
+</details>
+
+Remember the **baseline paradox** from last time!
+
+
 
 
 ## Maximize the **Data-ink Ratio**
@@ -280,7 +247,7 @@ data <- data.frame(
 
 ::: {.column width="50%"}
 
-```{r echo=FALSE, eval = TRUE, out.width = "100%", message=FALSE, warning=FALSE, fig.align='center'}
+```{r echo=FALSE, eval = TRUE, out.width = "100%", fig.height=7, message=FALSE, warning=FALSE, fig.align='center'}
 ggplot(data, aes(x = Setting, y = Beds, pattern = Facility, fill = Facility, group = Facility)) +
   geom_col_pattern(
     aes(pattern = Facility, fill = Facility, pattern_fill = Facility),
@@ -331,9 +298,9 @@ ggplot(data, aes(x = Setting, y = Beds, pattern = Facility, fill = Facility, gro
 </details>
 :::
 
-::: {.column width="50%"}
+::: {.column .fragment width="50%"}
 
-```{r echo=FALSE, eval = TRUE, out.width = "100%", message=FALSE, warning=FALSE, fig.align='center'}
+```{r echo=FALSE, eval = TRUE, out.width = "100%", fig.height=7, message=FALSE, warning=FALSE, fig.align='center'}
 
 data$Facility <- str_wrap(data$Facility, width = 25)
 
@@ -405,32 +372,298 @@ ggplot(data, aes(x = Beds, y = Facility, fill = Setting)) +
 include_graphics("../../img/viz_density.png")
 ```
 
-#### 4 data points: 0.39, 0.56, 0.3, 2000 😱
+#### How many data points 😱?
+
+::: fragment
+4 data points: 0.39, 0.56, 0.3, 2000
+:::
 
 
 
 
 
-##
+## What is wrong with this graph?
 
-#### Geiser David
-```{r echo=FALSE, warning=FALSE}
+```{r science-data, echo=FALSE}
+library(tidyverse)
+# Values from Figure 1 in Wainer (1984), "How to Display Data Badly"
+science <- tribble(
+  ~age,           ~subject,             ~year, ~change,
+  "9-year-olds",  "Biological science", 1970,   0,
+  "9-year-olds",  "Biological science", 1973,  -1.0,
+  "9-year-olds",  "Biological science", 1977,   0.4,
+  "9-year-olds",  "Physical science",   1970,   0,
+  "9-year-olds",  "Physical science",   1973,  -1.6,
+  "9-year-olds",  "Physical science",   1977,  -2.9,
+  "13-year-olds", "Biological science", 1970,   0,
+  "13-year-olds", "Biological science", 1973,  -1.2,
+  "13-year-olds", "Biological science", 1977,  -0.5,
+  "13-year-olds", "Physical science",   1970,   0,
+  "13-year-olds", "Physical science",   1973,  -2.6,
+  "13-year-olds", "Physical science",   1977,  -3.5,
+  "17-year-olds", "Biological science", 1969,   0,
+  "17-year-olds", "Biological science", 1973,  -1.2,
+  "17-year-olds", "Biological science", 1977,  -2.4,
+  "17-year-olds", "Physical science",   1969,   0,
+  "17-year-olds", "Physical science",   1973,  -3.3,
+  "17-year-olds", "Physical science",   1977,  -5.9
+) |>
+  mutate(age = factor(age, levels = c("9-year-olds", "13-year-olds", "17-year-olds")))
+```
+
+```{r echo=FALSE, out.width="100%", fig.align="center", fig.width=9, fig.height=3.6, fig.cap="Reproduced from Wainer (1984), *How to Display Data Badly*, Figure 1."}
+ggplot(science, aes(x = year, y = change, color = subject)) +
+    geom_vline(
+        xintercept = c(1969, 1970, 1973, 1977),
+        color = "grey60",
+        linewidth = 0.3
+    ) +
+    geom_line(linewidth = 1.2) +
+    facet_wrap(~age, nrow = 1) +
+    scale_color_manual(
+        values = c(
+            "Biological science" = "#009E73",
+            "Physical science" = "#D55E00"
+        )
+    ) +
+    scale_x_continuous(breaks = c(1969, 1970, 1973, 1977)) +
+    scale_y_continuous(limits = c(-6, 1), breaks = 0:-6) +
+    labs(
+        x = NULL,
+        y = "Change in percent correct",
+        color = NULL,
+        title = "Change in science achievement of 9-, 13- and 17-year-olds, by type of exercise, 1969-1977. "
+    ) +
+    theme_classic(base_size = 9) +
+    theme(
+        legend.position = "top",
+        strip.background = element_blank(),
+        strip.text = element_text(size = 11, face = "bold"),
+        panel.border = element_rect(fill = NA, color = "black")
+    )
+```
+
+
+
+
+# A Design Problem
+
+
+## A Design Problem
+
+What is wrong with the graph below? Create your own version of the graph.
+
+```{r echo= FALSE, out.width="120%", fig.align="center", fig.cap = "Source: [perceptual edge](https://perceptualedge.com/example3.php)" }
+include_graphics("../../img/example3problem.gif")
+```
+
+```{r, echo = FALSE}
+dataChallenge <- data.frame(
+  Location = rep(c("Bahamas Beach", "French Riviera", "Hawaiian Club"), each = 3),
+  Fiscal_Year = rep(c("FY93", "FY94", "FY95"), times = 3),
+  Revenue = c(
+    250000, 275000, 350000,  # Bahamas Beach (FY93, FY94, FY95)
+    260000, 200000, 210000,  # French Riviera (FY93, FY94, FY95)
+    450000, 500000, 400000   # Hawaiian Club (FY93, FY94, FY95)
+  )
+) |>
+  # forcats: order resorts by revenue (highest first) for bars, legend and colours. Not to learn for the exam.
+  mutate(
+    Location = fct_reorder(Location, Revenue, .fun = sum,.desc = TRUE)
+  )
+```
+
+
+
+## A first solution: comparative performance
+
+:::: {.columns}
+
+::: {.column width="60%"}
+```{r echo=FALSE, out.width="85%", fig.width=4.9, fig.height=3.5, message=FALSE}
+ggplot(dataChallenge, aes(x = Fiscal_Year, y = Revenue, fill = Location)) +
+  geom_bar(stat = "identity", position = position_dodge()) +
+  labs(
+    title = "Resort Revenues by Location and Year",
+    x = "",
+    y = "Revenue (in USD)"
+  ) +
+  scale_y_continuous(labels = scales::dollar) +
+  scale_x_discrete(labels = c("1993", "1994", "1995")) +
+  scale_fill_brewer(palette = "Set1") +
+  theme_classic() +
+  theme(legend.position = "bottom")
+```
+:::
+
+::: {.column width="40%"}
+
+- The three resorts have been arranged in order of rank, based on revenue, to highlight their comparative performance (note: we do it using `forcats` from `tidyverse`. Not exam relevant.)
+- The years have been arranged from left to right, which is intuitive.
+- The legend has been placed below the bars.
+
+:::
+::::
+<details> <summary>Show code</summary>
+```{r echo=TRUE, eval = FALSE, message=FALSE}
+ggplot(dataChallenge, aes(x = Fiscal_Year, y = Revenue, fill = Location)) +
+  geom_bar(stat = "identity", position = position_dodge()) +
+  labs(
+    title = "Resort Revenues by Location and Year",
+    x = "Year",
+    y = "Revenue (in USD)"
+  ) +
+  scale_y_continuous(labels = scales::dollar) +
+  scale_x_discrete(labels = c("1993", "1994", "1995")) +
+  scale_fill_brewer(palette = "Set1") +
+  theme_classic() +
+  theme(legend.position = "bottom")
+```
+</details>
+
+
+
+
+
+## A second solution: change of revenue over time
+
+:::: {.columns}
+
+::: {.column width="60%"}
+```{r echo=FALSE, out.width="85%", fig.width=4.9, fig.height=3.5, message=FALSE}
+ggplot(dataChallenge, aes(x = Fiscal_Year, y = Revenue, color = Location,
+                          group = Location)) +
+  geom_line(size = 2) +
+  geom_text(data = dataChallenge[dataChallenge$Fiscal_Year == "FY95", ],
+            aes(label = Location), hjust = 0, nudge_x = 0.1, nudge_y = 0) +
+  labs(
+    title = "Resort Revenues by Location and Year",
+    x = "",
+    y = "Revenue (in USD)"
+  ) +
+  scale_y_continuous(labels = scales::dollar, limits = c(0, 500000)) +
+  scale_x_discrete(labels = c("1993", "1994", "1995"),
+                   expand = expansion(add = c(0.5, 1))) +
+  theme_classic() +
+  theme(legend.position = "none")  +
+  scale_color_brewer(palette = "Set1")
+```
+:::
+
+::: {.column width="40%"}
+
+- This design makes it easy to see how revenue has changed from year to year at each of these resorts.
+
+:::
+::::
+<details> <summary>Show code</summary>
+```{r echo=TRUE, eval = FALSE, message=FALSE}
+ggplot(dataChallenge, aes(x = Fiscal_Year, y = Revenue, color = Location,
+                          group = Location)) +
+  geom_line(size = 2) +
+  geom_text(data = dataChallenge[dataChallenge$Fiscal_Year == "FY95", ],
+            aes(label = Location), hjust = 0, nudge_x = 0.1, nudge_y = 0) +
+  labs(
+    title = "Resort Revenues by Location and Year",
+    x = "",
+    y = "Revenue (in USD)"
+  ) +
+  scale_y_continuous(labels = scales::dollar, limits = c(0, 500000)) +
+  scale_x_discrete(labels = c("1993", "1994", "1995"),
+                   expand = expansion(add = c(0.5, 1))) +
+  theme_classic() +
+  theme(legend.position = "none")  +
+  scale_color_brewer(palette = "Set1")
+```
+</details>
+
+
+
+# *Tell me a story*
+
+## For today: *Tell me a story*
+
+##### How fast did costs grow in Switzerland and per canton?
+
+- Comparing CHF levels is not visually compelling (e.g., Geneva has always been more expensive than Appenzell).
+- We want to know how growth compares between cantons.
+
+#### Your task for next time
+
+1. Keep only the totals (`sex == "total"`).
+2. For each canton, compute an **index with 1997 = 100**
+3. Plot one line per canton and for Switzerland as a country.
+
+
+
+## Index to a base year (1997 = 100)
+
+```{r index}
 library(readxl)
 costs <- read_excel("../../data/health_costs_canton.xlsx")
 
-costs_idx <- costs |>
-  filter(sex == "total") |>
-  arrange(canton, year) |>
-  group_by(canton) |>
-  mutate(index = cost_pc / cost_pc[year == 1997] * 100) |>
-  ungroup()
+# Use base R [] in dplyr
+indexed <- costs |>
+    filter(sex == "total") |>
+    group_by(canton) |>
+    mutate(index = 100 * cost_pc / cost_pc[year == 1997]) |>
+    ungroup()
 
-ch_end <- filter(costs_idx, canton == "CH", year == max(year))
+# Or use a join
+indexed <- costs |>
+    filter(sex == "total") |>
+    left_join(
+      costs |>
+      filter(year == 1997, sex == "total") |>
+      select(canton, "base" = cost_pc),
+      by = "canton"
+    )  |>
+    group_by(canton) |>
+    mutate(index = 100 * cost_pc / base) |>
+    ungroup()
+```
 
-ggplot(costs_idx, aes(x = year, y = index, group = canton)) +
+
+
+## 8 Submissions!!!
+
+```{r submissions, echo=FALSE, warning=FALSE, dependson="index"}
+library(patchwork)
+
+# All submissions compute the same index (1997 = 100, per canton), so use data once
+
+# --- A ------------------------------------------------------------------
+pA <- ggplot() +
+  geom_line(data = filter(indexed, canton != "CH"),
+            aes(x = year, y = index, group = canton),
+            colour = "grey70") +
+  geom_line(data = filter(indexed, canton == "CH"),
+            aes(x = year, y = index),
+            colour = "red", linewidth = 1.3) +
+  geom_hline(yintercept = 100, linetype = "dashed") +
+  labs(x = "Year", y = "Health costs per capita (1997 = 100)",
+       title = "Health cost growth by canton",
+       caption = "Red: Switzerland. Grey: cantons.") +
+  theme_minimal()
+
+# --- B ------------------------------------------------------------------
+pB <- ggplot(indexed, aes(x = year, y = index, group = canton)) +
+  geom_line(color = "grey75") +
+  geom_line(data = filter(indexed, canton == "CH"),
+            color = "red") +
+  labs(x = NULL,
+       y = "Index (1997 = 100)",
+       title = "Evolution of Health costs per capita since 1997, in some cantons they even roughly tripled",
+       subtitle = "Grey: cantons, red: Switzerland") +
+  theme_classic()
+
+# --- C ------------------------------------------------------------------
+ch_end <- filter(indexed, canton == "CH", year == max(year))
+
+pC <- ggplot(indexed, aes(x = year, y = index, group = canton)) +
   geom_hline(yintercept = 100, linetype = "dashed", color = "grey50") +
   geom_line(color = "grey80", linewidth = 0.4) +
-  geom_line(data = filter(costs_idx, canton == "CH"),
+  geom_line(data = filter(indexed, canton == "CH"),
             color = "firebrick", linewidth = 1.2) +
   geom_text(data = ch_end, label = "Switzerland",
             hjust = 0, nudge_x = 0.4,
@@ -452,36 +685,11 @@ ggplot(costs_idx, aes(x = year, y = index, group = canton)) +
     plot.margin         = margin(t = 5, r = 80, b = 5, l = 5)
   )
 
-```
-
-##
-
-#### Timotej
-
-```{r echo=FALSE, warning=FALSE}
-# keep totals, index per canton
-idx <- costs |>
-    filter(sex == "total") |>
-    arrange(canton, year) |>
-    group_by(canton) |>
-    mutate(index = cost_pc / cost_pc[year == 1997] * 100) |>
-    ungroup()
-
-# checks
-# idx |> filter(year == 1997) |> count(index)
-# nrow(idx)
-
-# ranking 2024
-# idx |>
-#     filter(year == 2024) |>
-#     arrange(-index) |>
-#     select(canton, cost_pc, index)
-
-# plot
-ggplot(idx, aes(x = year, y = index, group = canton)) +
+# --- D ------------------------------------------------------------------
+pD <- ggplot(indexed, aes(x = year, y = index, group = canton)) +
     geom_line(color = "grey75", linewidth = 0.4) +
     geom_line(
-        data = filter(idx, canton == "CH"),
+        data = filter(indexed, canton == "CH"),
         color = "firebrick",
         linewidth = 1.2
     ) +
@@ -503,36 +711,125 @@ ggplot(idx, aes(x = year, y = index, group = canton)) +
         caption = "Source: L9/L10 data, compulsory health insurance"
     ) +
     theme_minimal()
-```
 
-## Andrei Fecioru
+# --- E ------------------------------------------------------------------
+cantons     <- filter(indexed, canton != "CH")
+switzerland <- filter(indexed, canton == "CH")
 
-```{r echo=FALSE, warning=FALSE}
-# 1) + 2) Index 1997 = 100 for each canton (CH is in the data as canton == "CH")
-index <- costs |>
-  filter(sex == "total") |>
-  arrange(canton, year) |>
-  group_by(canton) |>
-  mutate(index = cost_pc / cost_pc[year == 1997] * 100) |>
-  ungroup()
+pE <- ggplot(cantons, aes(x = year, y = index, group = canton)) +
+  geom_line(colour = "grey70") +
+  geom_line(data = switzerland, colour = "black", linewidth = 1.2) +
+  geom_text(data = filter(cantons, year == 2024), aes(label = canton),
+            hjust = -0.2, size = 3, check_overlap = TRUE) +
+  scale_x_continuous(breaks = seq(2000, 2025, by = 5)) +
+  expand_limits(x = 2026) +
+  labs(x = NULL,
+       y = "Index (1997 = 100)",
+       title = "Healthcare costs grew 2.5-fold since 1997, but not equally in all cantons",
+       subtitle = "Costs per insured person, black line = Switzerland",
+       caption = "Source: MOKKE Data") +
+  theme_classic()
 
-# check: every canton must be exactly 100 in 1997
-# index |> filter(year == 1997) |> distinct(index)
+# --- F ------------------------------------------------------------------
+year1  <- 1997
+last_F <- indexed |> filter(year == max(year))
 
-# Ranking in 2024 (who grew fastest / slowest?)
-# index |> filter(year == 2024) |> arrange(desc(index)) |> select(canton, region, index)
+hl_F <- c(
+  "CH",
+  last_F |> slice_max(index, n = 1) |> pull(canton),
+  last_F |> slice_min(index, n = 1) |> pull(canton)
+)
 
+pF <- indexed |>
+  ggplot(aes(x = year, y = index, group = canton)) +
+  geom_line(colour = "grey80") +
+  geom_hline(yintercept = 100) +
+  geom_line(
+    data = filter(indexed, canton %in% hl_F),
+    aes(colour = canton),
+    linewidth = 1.1
+  ) +
+  geom_text(
+    data = filter(indexed, canton %in% hl_F, year == max(year)),
+    aes(label = paste0(canton, ":", round(index)), colour = canton),
+    hjust = -0.1,
+    fontface = "bold",
+    show.legend = FALSE
+  ) +
+  scale_colour_manual(
+    values = setNames(c("black", "red", "dodgerblue3"), hl_F)
+  ) +
+  coord_cartesian(clip = "off") +
+  labs(
+    title = "Health costs per person have risen 2.5-fold since 1997",
+    subtitle = "Fastest growth in Appenzell Innerrhoden (×3), slowest in Geneva (×2); other cantons in grey",
+    x = NULL,
+    y = paste0("Index (", year1, " = 100)"),
+    caption = "Source: health_costs_canton.xlsx"
+  ) +
+  theme_classic() +
+  theme(legend.position = "bottom")
+
+# --- G ------------------------------------------------------------------
+# fastest and slowest canton in 2024 (without CH), only these two get a colour
+last_G <- indexed |>
+  filter(year == 2024, canton != "CH")
+
+hl_G <- bind_rows(
+  slice_max(last_G, index, n = 1),
+  slice_min(last_G, index, n = 1)
+)
+
+# group for the colours and the legend
+indexed_G <- indexed |>
+  mutate(group = case_when(
+    canton == "CH" ~ "Switzerland",
+    canton %in% hl_G$canton ~ "Fastest and slowest growing canton",
+    TRUE ~ "Other cantons"
+  )) |>
+  mutate(group = factor(group, levels = c("Switzerland", "Fastest and slowest growing canton", "Other cantons")))
+
+# index of Switzerland in 2024, used in the title
+ch_2024 <- indexed_G$index[indexed_G$canton == "CH" & indexed_G$year == 2024]
+
+pG <- ggplot(aes(x = year, y = index), data = indexed_G) +
+  geom_line(data = filter(indexed_G, group == "Other cantons"),
+            aes(group = canton, color = group), key_glyph = "point") +
+  geom_line(data = filter(indexed_G, group == "Fastest and slowest growing canton"),
+            aes(group = canton, color = group), linewidth = 1, key_glyph = "point") +
+  geom_line(data = filter(indexed_G, group == "Switzerland"),
+            aes(color = group), linewidth = 1, key_glyph = "point") +
+  geom_label(data = filter(indexed_G, year == 2024, canton %in% c("CH", hl_G$canton)),
+             aes(label = paste0(canton, " (", round(index), ")")),
+             hjust = 0, nudge_x = 0.4) +
+  scale_color_manual(values = c("Switzerland" = "dodgerblue3",
+                                "Fastest and slowest growing canton" = "firebrick",
+                                "Other cantons" = "grey75")) +
+  scale_x_continuous(breaks = seq(1997, 2024, by = 3)) +
+  coord_cartesian(xlim = c(1997, 2030)) +
+  labs(x = "Years", y = "Index (1997 = 100)", color = NULL,
+       title = paste0("Health costs per insured person grew by ", round(ch_2024 - 100),
+                      "% in Switzerland since 1997"),
+       caption = "Index: gross costs per insured person (total), 1997 = 100.\nSource: MOKKE Data") +
+  theme_classic() +
+  theme(
+    panel.grid.major.y = element_line(color = "grey85", linewidth = 0.3),
+    legend.position = "top",
+    plot.title = element_text(face = "bold"),
+    plot.caption = element_text(hjust = 0)
+  )
+
+# --- H ------------------------------------------------------------------
 # Highlight: Switzerland + fastest (AI) + slowest (GE); all other cantons in grey
-highlight <- c("CH", "AI", "GE")
+hl_H <- c("CH", "AI", "GE")
 
-index_plot <- index |>
-  mutate(group = if_else(canton %in% highlight, canton, "Other cantons"))
+index_plot <- indexed |>
+  mutate(group = if_else(canton %in% hl_H, canton, "Other cantons"))
 
 labels_2024 <- index_plot |>
-  filter(year == 2024, canton %in% highlight)
+  filter(year == 2024, canton %in% hl_H)
 
-# 3) Plot
-index_plot |>
+pH <- index_plot |>
   ggplot(aes(x = year, y = index, group = canton)) +
   geom_line(data = filter(index_plot, group == "Other cantons"),
             color = "grey80", linewidth = 0.5) +
@@ -559,102 +856,277 @@ index_plot |>
     axis.text = element_text(size = 12)
   )
 
-# Story: all cantons more than doubled their costs since 1997 (CH: index 249).
-# Growth was fastest in low-cost, rural German-speaking cantons (AI 302, NW 300, AR 293)
-# and slowest in the high-cost French-speaking and city cantons (GE 197, FR 210, VD 213, BS 217).
-# -> Cantons are converging: the cheap ones are catching up, the gap in levels is shrinking.
 ```
 
-## Sabrina rietiker
-
-```{r echo=FALSE, warning=FALSE}
-
-tot <- costs |>
-  filter(sex == "total")
-
-idx <- tot |>
-  group_by(canton) |>
-  arrange(year) |>
-  mutate(index = cost_pc / cost_pc[year == 1997] * 100) |>
-  ungroup()
-
-ggplot() +
-  geom_line(data = filter(idx, canton != "CH"),
-            aes(x = year, y = index, group = canton),
-            colour = "grey70") +
-  geom_line(data = filter(idx, canton == "CH"),
-            aes(x = year, y = index),
-            colour = "red", linewidth = 1.3) +
-  geom_hline(yintercept = 100, linetype = "dashed") +
-  labs(x = "Year", y = "Health costs per capita (1997 = 100)",
-       title = "Health cost growth by canton",
-       caption = "Red: Switzerland. Grey: cantons.") +
-  theme_minimal()
+```{r echo=FALSE, warning=FALSE, dependson="submissions", fig.width=16, fig.height=8, out.width="100%"}
+(pA | pB | pC | pD) / (pE | pF | pG | pH) +
+  plot_annotation(tag_levels = "A") &
+  labs(title = NULL, subtitle = NULL, caption = NULL)
 ```
 
 
-##
-```{r echo=FALSE, warning=FALSE}
-# my solution
-indexed <- costs |>
-    filter(sex == "total") |>
-    mutate(index = 100 * cost_pc / cost_pc[year == 1997], .by = canton)
 
-# indexed |>
-#     filter(year == 2024) |>
-#     arrange(desc(index)) |>
-#     select(canton, region, cost_pc, index) |>
-#     slice(c(1:3, (n() - 2):n())) # fastest and slowest growth
+## 1. Show the data
+
+:::: {.columns}
+
+::: {.column width="70%"}
+
+::: {.panel-tabset}
+
+### A
+
+```{r echo=FALSE, warning=FALSE, dependson="submissions", fig.width=9, fig.height=5}
+pA
+```
+
+### B
+
+```{r echo=FALSE, warning=FALSE, dependson="submissions", fig.width=9, fig.height=5}
+pB
+```
+
+:::
+
+:::
+
+::: {.column width="30%"}
+
+::: {style="font-size: 0.75em; margin-top: 3.5em;"}
+- Title is descriptive
+- Color legend hidden in caption/subtitle: the reader has to search for it
+:::
+
+:::
+
+::::
+
+
+## 2. Give direction, guide the eye 👀
+
+:::: {.columns}
+
+::: {.column width="70%"}
+
+::: {.panel-tabset}
+
+### C
+
+```{r echo=FALSE, warning=FALSE, dependson="submissions", fig.width=9, fig.height=5}
+pC
+```
+
+### D
+
+```{r echo=FALSE, warning=FALSE, dependson="submissions", fig.width=9, fig.height=5}
+pD
+```
+
+### E
+
+```{r echo=FALSE, warning=FALSE, dependson="submissions", fig.width=9, fig.height=5}
+pE
+```
+
+:::
+
+:::
+
+::: {.column width="30%"}
+
+::: {style="font-size: 0.75em; margin-top: 3.5em;"}
+- Title tells a story, subtitle remains descriptive
+- Color contrast + direct labels guide the readers' eyes
+- E: do more labels help, or add clutter?
+:::
+
+:::
+
+::::
+
+
+## 3. Tell me more!
+
+:::: {.columns}
+
+::: {.column width="70%"}
+
+::: {.panel-tabset}
+
+### F
+
+```{r echo=FALSE, warning=FALSE, dependson="submissions", fig.width=9, fig.height=5}
+pF
+```
+
+### G
+
+```{r echo=FALSE, warning=FALSE, dependson="submissions", fig.width=9, fig.height=5}
+pG
+```
+
+### H
+
+```{r echo=FALSE, warning=FALSE, dependson="submissions", fig.width=9, fig.height=5}
+pH
+```
+:::
+
+:::
+
+::: {.column width="30%"}
+
+::: {style="font-size: 0.75em; margin-top: 3.5em;"}
+- Title tells a story, subtitle adds to it to create contrast -> "*Interpretation*"
+- Important numbers are given in the graph as part of the narrative
+- Part of the data is selected for a story
+- Is Story H backed up by the facts?
+:::
+
+:::
+
+::::
+
+
+## H's story seems familiar 🔎
+
+
+:::: {.columns}
+
+::: {.column width="50%"}
+
+```{r echo=FALSE, out.width="100%", fig.align="center"}
+include_graphics("../../img/kostenbremse_1.png")
+```
+
+:::
+
+::: {.column width="50%"}
+
+```{r echo=FALSE, out.width="100%", fig.align="center"}
+include_graphics("../../img/kostenbremse_2.png")
+```
+
+:::
+
+::::
+
+
+
+## H's story seems familiar 🔎
+
+
+:::: {.columns}
+
+::: {.column width="50%"}
+
+```{r echo=FALSE, out.width="90%", fig.align="center"}
+include_graphics("../../img/kostenbremse_3.png")
+```
+
+:::
+
+::: {.column width="50%"}
+
+```{r echo=FALSE, out.width="100%", fig.align="center"}
+include_graphics("../../img/kostenbremse_4.png")
+```
+
+:::
+
+::::
+
+::: aside
+*Wenn zwei Darstellungsweisen desselben Sachverhalts ein völlig unterschiedliches Bild vermitteln, dürfen offizielle Informationen von Behörden nicht nur eine, zudem irreführende und politisch gefärbte Sichtweise transportieren. * **Source**: Wille, Gilli, "Wie eine offizielle Statistik in die Irre führt". *Schweizerische Ärztezeitung*, 2024;105(15):30–32. [Link.](https://www.fmh.ch/files/pdf30/saez-2024-1407365280-1.pdf)
+:::
+
+
+## 4. My own 🧩
+
+```{r echo=FALSE, warning=FALSE, dependson="index"}
+# let the data choose: fastest and slowest growing canton in the last year
+last_year <- indexed |>
+  filter(year == max(year), canton != "CH")
+fastest   <- slice_max(last_year, index, n = 1)
+slowest   <- slice_min(last_year, index, n = 1)
+hl        <- c(slowest$canton, fastest$canton)
 
 indexed |>
     ggplot(aes(year, index, group = canton)) +
-    geom_line(colour = "darkgreen", alpha = 0.2) +
+    geom_line(colour = "grey55", alpha = 0.2) +
+    geom_line(
+        data = filter(indexed, canton %in% hl),
+        colour = "grey40",
+        linewidth = 0.6
+    ) +
     geom_line(
         data = filter(indexed, canton %in% c("CH")),
         colour = "darkgreen",
         linewidth = 1.4
     ) +
+    geom_text(
+        data = filter(indexed, canton == "CH", year == max(year)),
+        aes(label = paste0("CH ×", round(index / 100, 1))),
+        colour = "darkgreen",
+        fontface = "bold",
+        size = 4,
+        hjust = 0,
+        nudge_x = 0.5
+    ) +
+    geom_text(
+        data = filter(indexed, canton %in% hl, year == max(year)),
+        aes(label = paste0(canton, " ×", round(index / 100, 2))),
+        colour = "grey45",
+        size = 3.5,
+        hjust = 0,
+        nudge_x = 0.5
+    ) +
     geom_hline(yintercept = 100, color = "grey65", linetype = 2) +
-    annotate("text", x = 2023, y = 100, label = "1997 level = 100",
-             hjust = 1, vjust = 1.5, size = 3.5, colour = "grey45") +
-    scale_y_continuous(lim = c(0, 310)) +
+    annotate(
+        "text",
+        x = 2002,
+        y = 100,
+        label = "1997 level = 100",
+        hjust = 1,
+        vjust = 1.5,
+        size = 3.5,
+        colour = "grey45"
+    ) +
+    scale_y_continuous(lim = c(80, 320), breaks = c(100, 200, 300)) +
+    scale_x_continuous(
+        breaks = c(1997, 2005, 2015, 2024),
+        expand = expansion(mult = c(0.02, 0.1))
+    ) +
     labs(
         x = NULL,
         y = NULL,
-        title = "Health costs per insured person grew in every canton",
-        subtitle = "Grey: cantons; green: Switzerland"
+        title = "Health costs per insured person more than doubled since 1997",
+        subtitle = paste0(
+            "Growth ranged from ×", format(round(slowest$index / 100, 1), nsmall = 1),
+            " in ", slowest$canton,
+            " to ×", format(round(fastest$index / 100, 1), nsmall = 1),
+            " in ", fastest$canton
+        ),
+        caption = "Gross health costs per insured person, index (1997 = 100). Source: FOPH, MOKKE Data, 2026"
     ) +
     theme_minimal() +
     theme(
         panel.grid.minor = element_blank(),
         panel.grid.major.x = element_blank(),
-        plot.title.position = "plot"
+        plot.title.position = "plot",
+        plot.title = element_text(face = "bold")
     )
 ```
 
 
 
 
-# Wrap up
+
+
+# Course wrap up
 
 ## {class="inverse" background-image="../../img/mechanics.webp" background-size="100%" background-repeat="cover"}
 
-
-
-## At the end of the course, you will be able to...
-
-- **Understand the tools you need when working with data**
-- **Work independently with data**
-- **Ask the right questions to a dataset**
-- **Learn to communicate about data**
-
-
-## My commitment to these goals and to your learning process
-
-- **Transferrable skills**
-- **Hands-on approach**
-- **Emphasis on real-world relevance** <br>(caveat: this course is mandatory for Econ students, I have limited freedom in the syllabus)
-- **As much fun as possible (as coding can be fun...😎)**
 
 ---
 
@@ -690,60 +1162,49 @@ include_graphics("../../img/tidyverse_pipeline.png")
 
 ::: {.incremental}
 
-- Import data into R. What to do if the parsing fails?
-- Clean/prepare data in R. Aim: tidy data set (rows:observations, columns:variables).
-- Filter, select, mutate, summarize.
-- Compute basic summary statistics using group_by and summarize.
-- Visualize raw data and basic statistics.
+- **Import data into R**. What to do if the parsing fails?
+- **Clean/prepare data in R**.
+
+  - Aim: tidy data set (rows:observations, columns:variables).
+  - Merge, pivot, bind datasets.
+  - Take care of `NA`'s and duplicates
+
+- Five verbs to rule them (almost) all: `filter`, `arrange`, `select`, `mutate`, `summarize`.
+- Conduct **exploratory data analysis**
+- **Visualize** raw data and provide basic statistics
 
 :::
 
 
+
 ## Wrap up: Group Project
 
-####  First of all...
+####  **As close to a real job or research project as it gets**
 
-  - I am **impressed** by your performance, interest, and dedication.
   - The project was challenging, and part of the project was navigating **frustration** and **uncertainty**.
-  - This is **close to a real job or research project**, where there is often more than one correct answer.
   - With LLMs, navigating the full data handling pipeline is becoming a **basic skill** rather than an advanced one.
 
-
-#### From my side
-  - First year, first try, first experience.
-  - I had fun. I hope you did too.
-
+<br>
 
 ###### Congrats!
 
 
-## Wrap up: Group Project
 
-```{r, echo=FALSE, out.width = "95%", fig.align='center',  purl=FALSE}
-include_graphics("../../img/groupproject_corr_lifeexpectancy.jpeg")
-```
+## You are now able to ...
 
-
-## Wrap up: Group Project
-```{r, echo=FALSE, out.width = "95%", fig.align='center',  purl=FALSE}
-include_graphics("../../img/groupproject_overtime.jpeg")
-```
+- [**Use essential tools for working with data**]{.green-bold} <br> We worked with the programming language R, but the concepts apply to any programming language.
+- [**Manage a data project from start to finish**]{.green-bold} <br> You collected, cleaned, and analyzed  data to carry out a complete project in Economics (research, consulting, ...).
+- [**Formulate meaningful questions from data**]{.green-bold} <br> You learned how to explore datasets and identify relevant questions.
+- [**Communicate insights effectively**]{.green-bold} <br> You practiced presenting results clearly and persuasively.
 
 
 
-## Wrap up: Group Project
+## Did I keep my commitment?
 
-```{r pipeline2, echo=FALSE, out.width = "85%", fig.align='center',  purl=FALSE}
-include_graphics("../../img/data_science_pipeline.png")
-```
-
-
-
-## Wrap up
-
-  - You went from first steps into programming to managing an entire data science pipeline 💪
-  - You can now work with APIs, clean data, and communicate results through visualisations
-  - You had first examples on how this is applied in the finance industry
+- **Transferrable skills**
+- **Hands-on approach**
+- **Emphasis on real-world relevance** <br>(caveat: this course is mandatory for Econ students, I have limited freedom in the syllabus)
+- **As much fun as possible (as coding can be fun...😎)**
 
 
 
@@ -754,48 +1215,91 @@ include_graphics("../../img/data_science_pipeline.png")
 
 <br>
 
-  - This course was designed to be challenging and close to real research and work settings. Your feedback helps improve it for the next cohort.
-  - This was the first year in this format. Some things worked very well, others can be improved.
+- This course was designed to be challenging and close to real research and work settings. Your feedback helps improve it for the next cohort!
+- Thanks for completing the evaluation!
 
 
 
 ## Evaluation link
 
 ```{r, echo=FALSE, out.width = "45%", fig.align='center'}
-include_graphics("../../img/qr_evaluation_2025.png")
+include_graphics("../../img/qr_evaluation_2026.png")
 ```
 
-[Link 🔗](https://go.blueja.io/irtnIL3QI0OgSPRQeOEAVw)
+[Link 🔗](https://go.blueja.io/ah6x0JhIx0i502VPT1UYgA)
 
 
 
 
-# Exam
+# How to best prepare for the exam
 
 
-## 📢 Decentral exam and LockDown browser
+## 1. Have your date and gear ready
 
-#### Exam for exchange students
-- 18.12.2025 at 16:15.
-- **BYO + cord🔌 + 🖱️**
+##### Decentral examination
 
-#### Lockdown browser
-- Exam and LockDown Browser: check Sharepoint on [StudentWeb](https://universitaetstgallen.sharepoint.com/sites/PruefungenDE/SitePages/en/Digitale-Pr%C3%BCfungen-(BYOD).aspx#how-to-prepare-for-a-digital-exam) and test on Canvas.
+  - **17.12.2026** at **10:15** for **60 min**
+  - **Audimax**!!!
+  - **Bring your own laptop + cord🔌 + 🖱️**
+
+##### Test your Lockdown browser
+
+  - Check Sharepoint on [StudentWeb](https://universitaetstgallen.sharepoint.com/sites/PruefungenDE/SitePages/en/Digitale-Pr%C3%BCfungen-(BYOD).aspx#how-to-prepare-for-a-digital-exam) and test on Canvas.
 
 
-## Exam questions
 
-  - True/False questions, multiple-choice questions, and multiple-correct options. These are designed to test your understanding of the material.
-  - ❗Exactly same style  and structure as quizzes and mock exam❗
-  - We do not invent wrong function parameters or misspell function names etc to mislead you!
-  - 'Passive' knowledge of key R syntax and most important functions of core lecture contents are important!
+## 2. Know what to do in case of emergency
 
-<br>
+##### In case of illness or a last-minute emergency
 
-  - Work step-by-step through the code example. What happens in each parenthesis, on each line?
-  - From the inner part to the outer part, from top to bottom.
-  - Use pencil/paper to keep track of values, data structures (how does a data-frame look like?), classes.
-  - Importantly, if a code-example question refers to specific functions, you can always assume that the corresponding package is also loaded.
+- Contact the **Planning & Examinations** office at `pruefungen@unisg.ch` and ask for an alternative examination date ("ausserordentlichen Prüfungstermin").
+- **I cannot grant alternative exam dates myself**.
+- The alternative exam will take place on **Jan. 18th, 2027 at 5pm**.
+- If you arrive late (after the doors close), you cannot write the exam.
+
+
+
+## 3. For students with *Nachteilausgleich*
+
+- Students with *Nachteilausgleich* are responsible for contacting me to arrange special accommodations.
+- Only students with an official confirmation from the university can sit the *Nachteilausgleich* exam.
+
+
+
+
+## 4. Submit your group project
+
+##### Submission deadline is Wednesday, Dec 16th, 23:59
+
+- Submission on Canvas, same as for intermediary submission
+- Q&A Forum closes on Sunday
+
+##### Around 40% of the exam questions are about the group project
+
+- Revisit your group's code and data. Know what each step does and your data.
+- You need *active* knowledge of your group project: be able to explain it, not just recognise it.
+
+
+
+## 5. Study 🏋️🏋️🏋️
+
+##### 'Passive' knowledge of key R syntax and the most important functions of the core lecture contents is important!
+
+- **Same style and structure as quizzes and mock exam❗**
+- True/False questions, multiple-choice (only one correct) questions, multiple-correct options, and open questions. These are designed to test your understanding of the course material.
+- True/false and multiple-choice (one correct): no penalty if wrong.
+- Multiple-correct: points are awarded for every correct answer selected and deducted for every incorrect answer selected.
+
+
+
+## 6. Nail it
+
+#### How to read code questions
+
+- Work step-by-step through the code example. What happens in each set of parentheses, on each line?
+- From the inner part to the outer part, from top to bottom, and along the pipe `|>`
+- If a code-example question refers to specific functions, you can always assume that the corresponding package is also loaded.
+- We do not invent wrong function parameters or misspell function names etc to mislead you!
 
 
 ## Questions on the examination?
@@ -807,25 +1311,12 @@ include_graphics("../../img/qr_evaluation_2025.png")
 
 ## Final Remarks
 
-#### Let's keep in touch!
-
-- LinkedIn 📲
-
-- Join the **`R` User Group in Zürich**!
-
-  - Next event: **29.01.2026, 18:00 - 21:30** at the ETH (DevOps for Data Science at KOF Institute).
-  - Apéro + networking 🍕🍺
-  - **Free Registration on Meetup**
-  - Presentations from R-Users in the industry and in academia. Past events at Datahouse, SNB, Helsana, Swiss, etc.
-
-
-## Final Remarks
-
 ::: {.incremental}
 
 - I had a lot of fun 🙏
 - All the best for your exams! 👍
-- See you very soon 👀🔜
+- See you very soon for more programming 👀🔜
+- Let's keep in touch! (LinkedIn 📲)
 
 :::
 
