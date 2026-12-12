@@ -1,23 +1,7 @@
 ---
-title: 'Data Handling: Import, Cleaning and Visualisation'
-author: "Dr. Aurélien Sallin"
 subtitle: 'Lecture 5: Data Structures: Non-rectangular Data'
 date: "2026-10-15"
 echo: false
-code-line-numbers: false
-format:
-  revealjs:
-    template-partials:
-       - ../../style/title-slide.html
-    width: 1280
-    height: 720
-    smaller: true
-    embed-resources: true
-    self-contained: true
-    slide-number: c
-    theme: ../../style/hsgtheme_slides.scss
-highlight-style: dracula
-cache: false
 ---
 
 ```{r set-options, echo=FALSE, message=FALSE, warning=FALSE, cache=FALSE}

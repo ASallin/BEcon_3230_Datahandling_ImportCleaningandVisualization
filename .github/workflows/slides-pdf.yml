@@ -1,0 +1,108 @@
+# Export the slide decks to PDF with decktape.
+#
+# The slides are rendered locally (they need R) and the HTML is committed in
+# materialsLecture/slides/html/. This workflow only converts that committed
+# HTML to PDF and commits the result to materialsLecture/slides/pdf/.
+# It does not render anything and does not touch gh-pages (the website is
+# published locally with `quarto publish gh-pages`).
+#
+# Which decks: only those listed under `resources:` in the root _quarto.yml,
+# i.e. the decks the course website links to. Drafts and old files in html/
+# are skipped.
+#
+# See README.md, section "Slide PDFs".
+
+name: Slide PDFs
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "materialsLecture/slides/html/**"
+  workflow_dispatch:   # manual run: re-exports every published deck
+
+permissions:
+  contents: write
+
+concurrency:
+  group: slides-pdf
+  cancel-in-progress: false
+
+jobs:
+  pdf:
+    runs-on: ubuntu-latest
+    env:
+      HTML_DIR: materialsLecture/slides/html
+      PDF_DIR: materialsLecture/slides/pdf
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install decktape
+        run: npm install -g decktape
+
+      - name: Choose decks to export
+        id: decks
+        run: |
+          # Published decks = html files listed (uncommented) in _quarto.yml
+          grep -E '^\s*-\s+materialsLecture/slides/html/[^ ]+\.html' _quarto.yml \
+            | sed -E 's/^\s*-\s+//; s/\s+$//' | sort -u > published.txt
+
+          before="${{ github.event.before }}"
+          if [ "${{ github.event_name }}" = "push" ] && [ -n "$before" ] \
+             && ! echo "$before" | grep -qE '^0+$'; then
+            # Push: only decks whose HTML changed in this push
+            git diff --name-only "$before" "${{ github.sha }}" -- "$HTML_DIR/*.html" \
+              | sort -u > changed.txt
+            comm -12 published.txt changed.txt > todo.txt
+          else
+            # Manual run (or first push): everything published
+            cp published.txt todo.txt
+          fi
+
+          echo "Decks to export:"; cat todo.txt
+          echo "count=$(wc -l < todo.txt | tr -d ' ')" >> "$GITHUB_OUTPUT"
+
+      - name: Export to PDF
+        if: steps.decks.outputs.count != '0'
+        run: |
+          mkdir -p "$PDF_DIR"
+          failed=0
+          while read -r f; do
+            [ -f "$f" ] || { echo "::warning::$f is in _quarto.yml but not in the repo"; continue; }
+            out="$PDF_DIR/$(basename "${f%.html}").pdf"
+            echo "::group::$f -> $out"
+            # --size matches width/height in the decks' YAML (1280x720).
+            # Without --fragments, decktape prints each slide once, in its
+            # final state (all bullets shown).
+            if ! decktape reveal \
+                  --chrome-arg=--no-sandbox \
+                  --size 1280x720 \
+                  --load-pause 2000 \
+                  "$f" "$out"; then
+              echo "::error::decktape failed on $f"
+              failed=1
+            fi
+            echo "::endgroup::"
+          done < todo.txt
+          exit $failed
+
+      - name: Commit PDFs
+        if: steps.decks.outputs.count != '0'
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add "$PDF_DIR"
+          if git diff --cached --quiet; then
+            echo "No PDF changes."
+            exit 0
+          fi
+          git commit -m "Update slide PDFs [skip ci]"
+          # In case something was pushed to main while this ran
+          git pull --rebase origin main
+          git push origin HEAD:main

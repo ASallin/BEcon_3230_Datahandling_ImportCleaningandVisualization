@@ -1,3 +1,32 @@
 project:
   type: default
   output-dir: html
+
+# Shared settings for every deck in this folder. Each deck's own YAML is
+# merged on top, so a deck can override anything here. Keep only what is
+# specific to a deck (subtitle, date, echo) in the deck itself.
+
+title: 'Data Handling: Import, Cleaning and Visualisation'
+author: "Dr. Aurélien Sallin"
+code-line-numbers: false
+highlight-style: dracula   # set the code background colour in the theme
+
+# Cache chunk results (in <deck>_cache/, git-ignored) so re-renders are fast.
+# autodep re-runs a cached chunk when a chunk it depends on has changed.
+# To force a chunk to always run, give it `cache: false`.
+execute:
+  cache: true
+knitr:
+  opts_chunk:
+    autodep: true
+
+format:
+  revealjs:
+    template-partials:
+      - ../../style/title-slide.html
+    width: 1280
+    height: 720
+    smaller: true
+    embed-resources: true
+    slide-number: c
+    theme: ../../style/hsgtheme_slides.scss

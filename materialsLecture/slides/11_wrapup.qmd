@@ -1,28 +1,9 @@
 ---
-title: 'Data Handling: Import, Cleaning and Visualisation'
 subtitle: 'Lecture 11:<br>Wrap up'
-author: "Dr. Aurélien Sallin"
 date: "2026-12-10"
 echo: false
-code-line-numbers: false
-format:
-  revealjs:
-    template-partials:
-       - ../../style/title-slide.html
-    width: 1280
-    height: 720
-    smaller: true
-    embed-resources: true
-    slide-number: c
-    theme: ../../style/hsgtheme_slides.scss
-highlight-style: dracula
-cache: false
 execute:
   echo: true
-  cache: true
-knitr:
-  opts_chunk:
-    autodep: true
 ---
 
 ```{r set-options, echo=FALSE, message=FALSE, warning=FALSE, cache=FALSE}
