@@ -2,9 +2,13 @@
 #
 # The slides are rendered locally (they need R) and the HTML is committed in
 # materialsLecture/slides/html/. This workflow only converts that committed
-# HTML to PDF and commits the result to materialsLecture/slides/pdf/.
-# It does not render anything and does not touch gh-pages (the website is
-# published locally with `quarto publish gh-pages`).
+# HTML to PDF. It does not render anything and does not touch gh-pages
+# (the website is published locally with `quarto publish gh-pages`).
+#
+# Where the PDFs go: the branch `pdf`, which holds only the latest PDFs in a
+# single commit. Each run overwrites that commit (force push), so old versions
+# are not kept and `main` stays free of PDFs. Link to a PDF with
+#   https://github.com/<owner>/<repo>/raw/pdf/<deck>.pdf
 #
 # Which decks: only those listed under `resources:` in the root _quarto.yml,
 # i.e. the decks the course website links to. Drafts and old files in html/
@@ -19,7 +23,12 @@ on:
     branches: [main]
     paths:
       - "materialsLecture/slides/html/**"
-  workflow_dispatch:   # manual run: re-exports every published deck
+  workflow_dispatch:   # manual run: one deck, or every published deck
+    inputs:
+      deck:
+        description: "Deck to export, e.g. 11_wrapup (leave empty for all)"
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -33,7 +42,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       HTML_DIR: materialsLecture/slides/html
-      PDF_DIR: materialsLecture/slides/pdf
+      OUT: ${{ github.workspace }}/../pdf-out   # outside the repo checkout
     steps:
       - uses: actions/checkout@v4
         with:
@@ -54,7 +63,12 @@ jobs:
             | sed -E 's/^\s*-\s+//; s/\s+$//' | sort -u > published.txt
 
           before="${{ github.event.before }}"
-          if [ "${{ github.event_name }}" = "push" ] && [ -n "$before" ] \
+          deck="${{ github.event.inputs.deck }}"
+          if [ -n "$deck" ]; then
+            # Manual run for one deck
+            grep "/${deck%.html}.html$" published.txt > todo.txt \
+              || { echo "::error::$deck is not a published deck (see resources: in _quarto.yml)"; exit 1; }
+          elif [ "${{ github.event_name }}" = "push" ] && [ -n "$before" ] \
              && ! echo "$before" | grep -qE '^0+$'; then
             # Push: only decks whose HTML changed in this push
             git diff --name-only "$before" "${{ github.sha }}" -- "$HTML_DIR/*.html" \
@@ -68,16 +82,25 @@ jobs:
           echo "Decks to export:"; cat todo.txt
           echo "count=$(wc -l < todo.txt | tr -d ' ')" >> "$GITHUB_OUTPUT"
 
+      - name: Start from the PDFs already on the pdf branch
+        if: steps.decks.outputs.count != '0'
+        run: |
+          mkdir -p "$OUT"
+          # Keep the PDFs of decks that are not re-exported in this run
+          if git fetch origin pdf 2>/dev/null; then
+            git archive FETCH_HEAD | tar -x -C "$OUT"
+          fi
+          ls -la "$OUT"
+
       - name: Export to PDF
         if: steps.decks.outputs.count != '0'
         run: |
-          mkdir -p "$PDF_DIR"
           failed=0
           while read -r f; do
             [ -f "$f" ] || { echo "::warning::$f is in _quarto.yml but not in the repo"; continue; }
-            out="$PDF_DIR/$(basename "${f%.html}").pdf"
-            echo "::group::$f -> $out"
-            # --size matches width/height in the decks' YAML (1280x720).
+            out="$OUT/$(basename "${f%.html}").pdf"
+            echo "::group::$f -> $(basename "$out")"
+            # --size matches width/height in the slides' _quarto.yml (1280x720).
             # Without --fragments, decktape prints each slide once, in its
             # final state (all bullets shown).
             if ! decktape reveal \
@@ -92,17 +115,32 @@ jobs:
           done < todo.txt
           exit $failed
 
-      - name: Commit PDFs
+      - name: Publish to the pdf branch (latest versions only)
         if: steps.decks.outputs.count != '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
+          # Drop PDFs of decks that are no longer published
+          for p in "$OUT"/*.pdf; do
+            [ -e "$p" ] || continue
+            grep -q "/$(basename "${p%.pdf}").html$" published.txt || rm -v "$p"
+          done
+
+          cat > "$OUT/README.md" <<EOF
+          # Slide PDFs
+
+          Generated automatically from \`main\` by \`.github/workflows/slides-pdf.yml\`.
+          Do not edit: this branch is overwritten on every run and keeps only the latest PDFs.
+
+          Last update: $(date -u '+%Y-%m-%d %H:%M UTC'), from commit ${GITHUB_SHA::7}.
+          EOF
+
+          cd "$OUT"
+          git init -q -b pdf
           git config user.name  "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
-          git add "$PDF_DIR"
-          if git diff --cached --quiet; then
-            echo "No PDF changes."
-            exit 0
-          fi
-          git commit -m "Update slide PDFs [skip ci]"
-          # In case something was pushed to main while this ran
-          git pull --rebase origin main
-          git push origin HEAD:main
+          git add -A
+          git commit -q -m "Slide PDFs from ${GITHUB_SHA::7}"
+          git push --force -q \
+            "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" pdf
+          echo "Published:"; ls -1 *.pdf
