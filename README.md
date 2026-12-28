@@ -85,8 +85,18 @@ Do this once per year, after the exam and its grading, when `main` is final.
    git tag -a hs2026 -m "Data Handling, autumn semester 2026, as taught"
    git push origin hs2026
    ```
-3. **Archive the website.** Run `quarto render`, zip the `_site/` folder (e.g. `site_hs2026.zip`).
-4. **Create a GitHub Release** from the tag (repo page > Releases > Draft a new release > choose `hs2026`) and attach `site_hs2026.zip`. Retake students can then download the website as it was.
+3. **Archive the website and the PDFs.** Zip the published website (branch `gh-pages`) and the slide PDFs (branch `pdf`). Both branches are overwritten next year, and the website only links to the PDFs, so they need their own zip. If the website is not up to date, run `quarto publish gh-pages` first.
+   ```bash
+   git fetch origin
+   git archive --format=zip -o ../site_hs2026.zip origin/gh-pages
+   git archive --format=zip -o ../pdfs_hs2026.zip origin/pdf
+   ```
+   Open `site_hs2026.zip` and check that the slides are in it (about 150 MB in 2026). Do not zip `_site/`: if `quarto render` stops partway, the folder is incomplete.
+4. **Create a GitHub Release** from the tag and attach both zips. Retake students can then download the website as it was.
+   ```bash
+   gh release create hs2026 ../site_hs2026.zip ../pdfs_hs2026.zip --verify-tag --title "Data Handling HS 2026" --notes "Course materials as taught in autumn semester 2026. Unzip site_hs2026.zip and open index.html."
+   ```
+   To replace a file later: `gh release upload hs2026 ../site_hs2026.zip --clobber`.
 5. **Start the next edition on `main`** (update dates in `index.qmd`, `_quarto.yml` resources, slide YAML dates).
 
 **Fixing an old edition** (e.g. a slide error before a retake exam): branch from the tag, fix, then tag again with a suffix.
